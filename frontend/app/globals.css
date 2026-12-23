@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 45 24% 97%;
+  --foreground: 150 10% 9%;
+  --card: 0 0% 100%;
+  --card-foreground: 150 10% 9%;
+  --secondary: 45 18% 92%;
+  --secondary-foreground: 150 10% 14%;
+  --muted: 45 16% 93%;
+  --muted-foreground: 150 6% 38%;
+  --accent: 154 28% 92%;
+  --accent-foreground: 155 40% 18%;
+  --border: 45 14% 86%;
+  --input: 45 12% 82%;
+  --primary: 155 42% 25%;
+  --primary-foreground: 45 30% 97%;
+  --destructive: 4 62% 46%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 152 40% 32%;
+  --success-foreground: 0 0% 100%;
+  --warning: 32 76% 38%;
+  --warning-foreground: 0 0% 100%;
+  --ring: 155 42% 25%;
+}
+
+.dark {
+  --background: 150 7% 6%;
+  --foreground: 80 10% 92%;
+  --card: 150 6% 9%;
+  --card-foreground: 80 10% 92%;
+  --secondary: 150 5% 14%;
+  --secondary-foreground: 80 10% 90%;
+  --muted: 150 5% 13%;
+  --muted-foreground: 130 5% 62%;
+  --accent: 152 12% 15%;
+  --accent-foreground: 150 28% 84%;
+  --border: 150 5% 18%;
+  --input: 150 5% 22%;
+  --primary: 152 44% 63%;
+  --primary-foreground: 155 38% 8%;
+  --destructive: 4 66% 62%;
+  --destructive-foreground: 4 30% 8%;
+  --success: 150 42% 58%;
+  --success-foreground: 150 30% 8%;
+  --warning: 38 82% 62%;
+  --warning-foreground: 34 40% 8%;
+  --ring: 152 44% 63%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    @apply bg-primary/20;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .paper-grid {
+    background-image: radial-gradient(hsl(var(--border) / 0.65) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground;
+  }
+  .display-title {
+    @apply font-serif text-3xl font-medium leading-[1.05] tracking-[-0.015em] sm:text-4xl;
+  }
+  .mono-ref {
+    @apply font-mono text-[12px] tracking-tight;
+  }
+  .surface {
+    @apply rounded-xl border border-border bg-card text-card-foreground shadow-soft;
+  }
+  .divider {
+    @apply h-px w-full bg-border;
+  }
+  .link {
+    @apply font-medium text-primary underline decoration-primary/25 underline-offset-4 transition-colors hover:decoration-primary;
+  }
+}
+
+dialog::backdrop {
+  background: hsl(150 10% 5% / 0.5);
+  backdrop-filter: blur(3px);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

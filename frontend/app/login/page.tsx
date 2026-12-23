@@ -1,0 +1,232 @@
+'use client';
+
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck, Sparkles } from 'lucide-react';
+import { api, errorMessage } from '@/lib/api';
+import type { AuthMe, AuthStatus } from '@/lib/types';
+import { useAuth } from '@/components/auth-provider';
+import { Button } from '@/components/ui/button';
+import { Field, Input } from '@/components/ui/input';
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { refresh } = useAuth();
+  const [status, setStatus] = React.useState<AuthStatus | null>(null);
+  const [needsSetup, setNeedsSetup] = React.useState(false);
+  const [email, setEmail] = React.useState('');
+  const [displayName, setDisplayName] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [confirm, setConfirm] = React.useState('');
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+
+  React.useEffect(() => {
+    let alive = true;
+    api<AuthStatus>('/api/auth/status')
+      .then((data) => {
+        if (!alive) return;
+        setStatus(data);
+        setNeedsSetup(data.needs_setup);
+        if (data.authenticated) router.replace('/');
+      })
+      .catch(() => {
+        if (alive) setStatus({ needs_setup: false, authenticated: false, registration_allowed: false });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [router]);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setError('');
+    if (needsSetup && password !== confirm) {
+      setError('The passwords do not match.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const endpoint = needsSetup ? '/api/auth/setup' : '/api/auth/login';
+      await api<AuthMe>(endpoint, {
+        method: 'POST',
+        body: JSON.stringify({ email, password, display_name: displayName }),
+      });
+      await refresh();
+      router.replace('/');
+    } catch (problem) {
+      setError(errorMessage(problem));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
+      <section className="relative hidden overflow-hidden bg-primary px-10 py-12 text-primary-foreground lg:flex lg:flex-col lg:justify-between xl:px-16">
+        <div className="paper-grid pointer-events-none absolute inset-0 opacity-[0.12]" aria-hidden="true" />
+        <div className="relative flex items-center gap-3">
+          <span className="flex size-9 items-center justify-center rounded-[10px] border border-primary-foreground/25 bg-primary-foreground/10">
+            <ShieldCheck className="size-[19px]" />
+          </span>
+          <div className="leading-tight">
+            <p className="font-serif text-[20px] font-medium tracking-tight">Privacy Manager</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary-foreground/60">Private workspace</p>
+          </div>
+        </div>
+
+        <div className="relative max-w-xl">
+          <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary-foreground/60">
+            Self-hosted data broker removal
+          </p>
+          <h1 className="font-serif text-5xl font-medium leading-[1.03] tracking-[-0.02em] xl:text-[58px]">
+            Your name is not a public record.
+          </h1>
+          <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-primary-foreground/75">
+            Write real legal removal requests, send them from your own mailbox, read what brokers answer, and chase the ones that go
+            quiet. Everything stays on your server.
+          </p>
+          <ul className="mt-9 space-y-3.5 text-sm text-primary-foreground/80">
+            {[
+              'Built on the open-source f*ck_data_brokers engine — the same letters, laws and reply rules.',
+              'Your profiles, email tokens and conversations never leave this machine.',
+              'A sent email is never shown as a deletion. Only the broker’s answer — and your own check — count.',
+            ].map((line) => (
+              <li key={line} className="flex items-start gap-2.5">
+                <Sparkles className="mt-0.5 size-4 shrink-0 text-primary-foreground/60" />
+                <span className="leading-relaxed">{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="relative text-xs text-primary-foreground/50">
+          Open source · No telemetry · No mandatory external services
+        </p>
+      </section>
+
+      <section className="flex flex-col px-5 py-8 sm:px-10 lg:justify-center lg:px-16">
+        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center lg:flex-none">
+          <div className="mb-10 flex items-center gap-3 lg:hidden">
+            <span className="flex size-9 items-center justify-center rounded-[10px] bg-primary text-primary-foreground">
+              <ShieldCheck className="size-[19px]" />
+            </span>
+            <div className="leading-tight">
+              <p className="font-serif text-[19px] font-medium">Privacy Manager</p>
+              <p className="eyebrow text-[9.5px]">Private workspace</p>
+            </div>
+          </div>
+
+          {!status ? (
+            <div className="space-y-4" aria-busy="true">
+              <div className="h-9 w-48 animate-pulse rounded-lg bg-muted" />
+              <div className="h-4 w-72 animate-pulse rounded bg-muted" />
+              <div className="mt-8 h-10 w-full animate-pulse rounded-lg bg-muted" />
+              <div className="h-10 w-full animate-pulse rounded-lg bg-muted" />
+            </div>
+          ) : (
+            <>
+              <p className="eyebrow mb-3">{needsSetup ? 'First-run setup' : 'Sign in'}</p>
+              <h2 className="font-serif text-[34px] font-medium leading-[1.08] tracking-[-0.015em] sm:text-[38px]">
+                {needsSetup ? 'Set up your private workspace.' : 'Welcome back.'}
+              </h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+                {needsSetup
+                  ? 'Create the local administrator account. It exists only in this application’s database.'
+                  : 'Sign in to continue managing your removal requests.'}
+              </p>
+
+              <form onSubmit={submit} className="mt-8 space-y-4">
+                {needsSetup ? (
+                  <Field label="Your name" htmlFor="display-name">
+                    <Input
+                      id="display-name"
+                      value={displayName}
+                      onChange={(event) => setDisplayName(event.target.value)}
+                      autoComplete="name"
+                      placeholder="Avery Exampleton"
+                      maxLength={120}
+                    />
+                  </Field>
+                ) : null}
+                <Field label="Email address" htmlFor="email">
+                  <Input
+                    id="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    autoComplete="username"
+                    placeholder="you@example.com"
+                    maxLength={320}
+                  />
+                </Field>
+                <Field
+                  label="Password"
+                  htmlFor="password"
+                  hint={needsSetup ? 'At least 12 characters. Use a password manager.' : undefined}
+                >
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={needsSetup ? 12 : undefined}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      autoComplete={needsSetup ? 'new-password' : 'current-password'}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted-foreground hover:text-foreground"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    </button>
+                  </div>
+                </Field>
+                {needsSetup ? (
+                  <Field label="Confirm password" htmlFor="confirm">
+                    <Input
+                      id="confirm"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={12}
+                      value={confirm}
+                      onChange={(event) => setConfirm(event.target.value)}
+                      autoComplete="new-password"
+                    />
+                  </Field>
+                ) : null}
+
+                {error ? (
+                  <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+                    {error}
+                  </div>
+                ) : null}
+
+                <Button type="submit" size="lg" className="mt-2 w-full" disabled={busy}>
+                  {busy ? 'Please wait…' : needsSetup ? 'Create workspace' : 'Sign in'}
+                  {!busy ? <ArrowRight /> : null}
+                </Button>
+              </form>
+
+              {needsSetup ? (
+                <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-border bg-card/60 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                  <LockKeyhole className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <p>
+                    Only one administrator can be created from this screen. Additional accounts require{' '}
+                    <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">ALLOW_REGISTRATION=true</code> on the server.
+                  </p>
+                </div>
+              ) : null}
+            </>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
