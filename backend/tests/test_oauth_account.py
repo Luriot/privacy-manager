@@ -59,7 +59,7 @@ def test_oauth_callback_exchanges_code_and_stores_encrypted_tokens(client, db, m
         }
 
     monkeypatch.setattr(oauth, '_token_request', fake_token_request)
-    monkeypatch.setattr(oauth, '_fetch_address', lambda provider, access_token: 'me@gmail.com')
+    monkeypatch.setattr(oauth, '_fetch_address', lambda provider, access_token: 'me@example.com')
 
     callback = client.get('/api/email-accounts/oauth/gmail/callback', params={'code': 'auth-code-123', 'state': state_id}, follow_redirects=False)
     assert callback.status_code == 303
@@ -69,7 +69,7 @@ def test_oauth_callback_exchanges_code_and_stores_encrypted_tokens(client, db, m
     assert db.get(OAuthState, state_id) is None  # single use
 
     account = db.query(EmailAccount).filter(EmailAccount.provider == 'gmail').first()
-    assert account and account.email_address == 'me@gmail.com'
+    assert account and account.email_address == 'me@example.com'
     assert account.status == 'connected'
     assert 'oauth-access-token' not in (account.credentials_encrypted or '')
     assert 'oauth-refresh-token' not in (account.credentials_encrypted or '')
@@ -83,7 +83,7 @@ def test_oauth_callback_exchanges_code_and_stores_encrypted_tokens(client, db, m
     assert 'oauth_error=' in replay.headers['location']
 
     # The callback is public, but the account it created is still owned by the right user.
-    assert client.get('/api/email-accounts').json()[0]['email_address'] == 'me@gmail.com'
+    assert client.get('/api/email-accounts').json()[0]['email_address'] == 'me@example.com'
 
 
 def test_oauth_start_reports_missing_configuration(client, db, app_env):

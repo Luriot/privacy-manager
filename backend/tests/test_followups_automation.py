@@ -137,7 +137,7 @@ def _reply_raw(broker_email: str, subject: str, body: str) -> bytes:
     message['From'] = broker_email
     message['To'] = 'me@example.com'
     message['Subject'] = subject
-    message['Message-ID'] = '<worker-reply-' + str(time.time_ns()) + '@broker.test>'
+    message['Message-ID'] = '<worker-reply-' + str(time.time_ns()) + '@broker.example.com>'
     message['Date'] = formatdate()
     message.set_content(body)
     return message.as_bytes()
@@ -151,7 +151,7 @@ def test_worker_inbox_sync_respects_interval_and_reads_replies(client, db, monke
     campaign, item = _create_and_send(client, headers, profile, account, broker)
     outbound = fake.sent[0]
     raw = _reply_raw(broker['email'], f"Re: {outbound['Subject']}", 'Your data has been deleted from our systems.')
-    fake.incoming = [(broker['email'], f"Re: {outbound['Subject']}", '<worker-reply@broker.test>', time.time(), '', lambda: raw)]
+    fake.incoming = [(broker['email'], f"Re: {outbound['Subject']}", '<worker-reply@broker.example.com>', time.time(), '', lambda: raw)]
 
     summary = tasks.run_mailbox_sync(db)
     assert summary['synced'] == 1, summary

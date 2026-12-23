@@ -37,7 +37,7 @@ def _reply_raw(broker_email: str, subject: str, body: str) -> bytes:
     message['From'] = broker_email
     message['To'] = 'me@example.com'
     message['Subject'] = subject
-    message['Message-ID'] = '<reply-' + secrets.token_hex(6) + '@broker.test>'
+    message['Message-ID'] = '<reply-' + secrets.token_hex(6) + '@broker.example.com>'
     message['Date'] = formatdate()
     message.set_content(body)
     return message.as_bytes()
@@ -77,7 +77,7 @@ def test_sending_and_reply_confirm_workflow_with_mocked_provider(client, db, mon
     # The provider returns a reply from the broker's own domain naming the reference.
     raw = _reply_raw(broker['email'], f"Re: {outbound['Subject']}", 'Your data has been deleted from our systems. This request is complete.')
     fake.incoming = [(
-        broker['email'], f"Re: {outbound['Subject']}", '<reply-1@broker.test>', time.time(), '',
+        broker['email'], f"Re: {outbound['Subject']}", '<reply-1@broker.example.com>', time.time(), '',
         lambda: raw,
     )]
     sync = client.post(f"/api/email-accounts/{account.id}/sync", headers=headers)
@@ -130,7 +130,7 @@ def test_attention_classification_review_and_manual_paste(client, db, monkeypatc
 
     # The broker then demands an ID. It is classified and needs attention.
     raw = _reply_raw(broker['email'], f"Re: {outbound['Subject']}", 'Please provide a copy of your government-issued ID to verify your identity.')
-    fake.incoming = [(broker['email'], f"Re: {outbound['Subject']}", '<reply-2@broker.test>', time.time(), '', lambda: raw)]
+    fake.incoming = [(broker['email'], f"Re: {outbound['Subject']}", '<reply-2@broker.example.com>', time.time(), '', lambda: raw)]
     sync = client.post(f"/api/email-accounts/{account.id}/sync", headers=headers)
     assert sync.status_code == 200, sync.text
     message = sync.json()['messages'][0]
