@@ -4,9 +4,9 @@
 !.env.example
 
 # Local application data and databases — never commit personal data
-data/
-.local-data/
-backend/data/
+/data/
+/.local-data/
+/backend/data/
 *.db
 *.sqlite
 *.sqlite3

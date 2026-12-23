@@ -17,7 +17,7 @@ The first version is functional end to end, but it is deliberately honest about 
   but the v1 UI does not expose the carrier phone opt-in or per-platform targeting.
 - **No SimpleLogin routing in the UI.** `SimpleLogin` remains CLI-only (`FDB_SIMPLELOGIN_API_KEY`).
 - **No MCP interface from the web app.** The original MCP server remains available through the CLI.
-- **Bundled broker snapshot only.** The web app does not refresh the registry live; use the original engine CLI/CI to
+- **Bundled broker snapshot only.** The web app does not refresh the registry live; use the original engine CLI to
   update the lists, then rebuild the backend image. Regional reviewed lists are supported for China/Hong Kong/Macao/
   Taiwan profiles, but the full matrix of CLI regional routes is not exposed in the UI.
 - **No phone-number or ID-document collection for forms.** The engine intentionally never sends an ID, birthday or

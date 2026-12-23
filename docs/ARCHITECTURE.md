@@ -61,7 +61,7 @@ launcher `fuck_data_brokers.py`. It targets Python 3.8+, has **no third-party de
 - The engine makes no claim to verify a deletion; it reports `done` as “they say deleted”.
 - No built-in server, multi-account UI, browser dashboard or background service.
 - SimpleLogin and MCP are CLI-oriented.
-- The bundled broker list is refreshed by the CLI/CI; the web app v1 reads the bundled snapshot offline.
+- The bundled broker list is refreshed by the engine CLI (`update-list`); the web app v1 reads the bundled snapshot offline.
 
 ## 2. Application architecture
 
