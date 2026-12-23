@@ -64,6 +64,7 @@ export interface Jurisdiction {
   key: string;
   label: string;
   law: string;
+  law_name: string;
   country: string;
   regional: boolean;
 }

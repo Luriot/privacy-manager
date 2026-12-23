@@ -31,6 +31,8 @@ def _as_datetime(value: int | None) -> datetime | None:
 def build_dashboard(db: Session, user: User) -> dict:
     profiles = db.query(Profile).filter(Profile.user_id == user.id).all()
     pipeline = {
+        'total': 0,
+        'responded': 0,
         'generated': 0,
         'awaiting_response': 0,
         'response_received': 0,
@@ -65,6 +67,9 @@ def build_dashboard(db: Session, user: User) -> dict:
         profile_count = 0
         for row in snapshot['requests']:
             profile_count += 1
+            pipeline['total'] += 1
+            if row.get('answers') or any('  Reply: ' in str(line) for line in row.get('log', [])):
+                pipeline['responded'] += 1
             status = row['status']
             if status == 'accepted' and row['ref'] in verified:
                 status = 'confirmed'

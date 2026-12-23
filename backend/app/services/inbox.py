@@ -289,7 +289,7 @@ def sync_account(db: Session, user: User, account: EmailAccount) -> dict:
 def record_manual_reply(db: Session, user: User, profile: Profile, ref: str, text: str, automatic: bool = False) -> dict:
     text = str(text or '').strip()
     if not text:
-        raise _bad('Paste the reply text.', status.HTTP_422_UNPROCESSABLE_ENTITY)
+        raise _bad('Paste the reply text.', 422)
     if len(text) > 100_000:
         raise _bad('That reply is too long.')
     try:

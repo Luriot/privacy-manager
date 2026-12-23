@@ -46,10 +46,10 @@ def _clear_cookies(response: Response) -> None:
 def _create_user(db: Session, email: str, password: str, display_name: str) -> User:
     email = str(email or '').strip().lower()
     if not EMAIL_RE.fullmatch(email) or len(email) > 320:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail='Enter a valid email address.')
+        raise HTTPException(status_code=422, detail='Enter a valid email address.')
     problems = validate_password(password, email)
     if problems:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problems[0])
+        raise HTTPException(status_code=422, detail=problems[0])
     user = User(
         email=email,
         display_name=' '.join(str(display_name or '').split())[:120],
@@ -162,7 +162,7 @@ def change_password(payload: PasswordChange, request: Request, user: User = Depe
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Current password is incorrect.')
     problems = validate_password(payload.new_password, user.email)
     if problems:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=problems[0])
+        raise HTTPException(status_code=422, detail=problems[0])
     user.password_hash = hash_password(payload.new_password)
     session: SessionToken = request.state.session
     # Sign out every other session, keep this one.

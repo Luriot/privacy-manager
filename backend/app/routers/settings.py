@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.encoders import jsonable_encoder
@@ -10,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import CSRF_COOKIE, SESSION_COOKIE, get_current_user, require_csrf
-from ..models import AutomationSetting, Notification, User
+from ..models import AutomationSetting, Notification, User, utcnow
 from ..schemas import AccountDelete, AutomationPayload
 from ..services import account as account_service
 from ..services import audit, notifications
@@ -74,7 +73,7 @@ def read_all_notifications(user: User = Depends(require_csrf), db: Session = Dep
 @router.get('/account/export')
 def export_account(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> RawResponse:
     payload = account_service.export_data(db, user)
-    stamp = datetime.utcnow().strftime('%Y%m%d-%H%M%S')
+    stamp = utcnow().strftime('%Y%m%d-%H%M%S')
     return RawResponse(
         content=json.dumps(jsonable_encoder(payload), indent=2),
         media_type='application/json',

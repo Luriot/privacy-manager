@@ -97,6 +97,7 @@ def jurisdiction_options() -> list[dict]:
             'key': key,
             'label': label,
             'law': law,
+            'law_name': laws.LAW_NAME.get(law, law),
             'country': PLACE_COUNTRIES.get(key, ''),
             'regional': key in ('china', 'hong_kong', 'macao', 'taiwan'),
         })

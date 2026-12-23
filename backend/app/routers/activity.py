@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import get_current_user, owned_profile
-from ..models import AuditLog, User
+from ..models import AuditLog, User, utcnow
 from ..services import audit
 
 router = APIRouter(prefix='/api/activity', tags=['activity'])
@@ -83,7 +83,7 @@ def export_activity(
     if parsed_end:
         query = query.filter(AuditLog.created_at <= parsed_end)
     rows = query.order_by(AuditLog.created_at.asc(), AuditLog.id.asc()).limit(20000).all()
-    stamp = datetime.utcnow().strftime('%Y%m%d-%H%M%S')
+    stamp = utcnow().strftime('%Y%m%d-%H%M%S')
     if format == 'json':
         content = json.dumps([
             {

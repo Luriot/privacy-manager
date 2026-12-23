@@ -18,7 +18,7 @@ PHONE_RE = re.compile(r'^\+?[\d\s().-]+$')
 
 
 def _bad(detail: str) -> HTTPException:
-    return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)
+    return HTTPException(status_code=422, detail=detail)
 
 
 def _clean_list(values, label: str, limit: int, max_len: int) -> list[str]:

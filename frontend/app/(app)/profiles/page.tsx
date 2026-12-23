@@ -277,7 +277,7 @@ export default function ProfilesPage() {
                     </div>
                     <div>
                       <dt className="text-muted-foreground">Law</dt>
-                      <dd className="mt-0.5 font-medium">{place?.law || '—'}</dd>
+                      <dd className="mt-0.5 font-medium">{place?.law_name || place?.law || '—'}</dd>
                     </div>
                     <div>
                       <dt className="text-muted-foreground">Sending mailbox</dt>
@@ -386,7 +386,7 @@ export default function ProfilesPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Jurisdiction" htmlFor="profile-jurisdiction" hint={selected ? `Letter quotes: ${selected.law}` : 'Which law should the letter quote?'}>
+            <Field label="Jurisdiction" htmlFor="profile-jurisdiction" hint={selected ? `Letter quotes: ${selected.law_name}` : 'Which law should the letter quote?'}>
               <Select id="profile-jurisdiction" required value={form.jurisdiction} onChange={(event) => pickJurisdiction(event.target.value)}>
                 <option value="">Choose where you live</option>
                 {jurisdictions.map((item) => (

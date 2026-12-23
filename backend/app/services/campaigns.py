@@ -153,12 +153,12 @@ def create_campaign(db: Session, user: User, profile: Profile, account: EmailAcc
     if not name:
         name = 'Removal campaign'
     if len(name) > 160:
-        raise _bad('Campaign name is too long.', status.HTTP_422_UNPROCESSABLE_ENTITY)
+        raise _bad('Campaign name is too long.', 422)
     keys = [str(key) for key in dict.fromkeys(keys or []) if key]
     if not keys:
-        raise _bad('Select at least one broker.', status.HTTP_422_UNPROCESSABLE_ENTITY)
+        raise _bad('Select at least one broker.', 422)
     if len(keys) > 500:
-        raise _bad('Select at most 500 brokers per campaign.', status.HTTP_422_UNPROCESSABLE_ENTITY)
+        raise _bad('Select at most 500 brokers per campaign.', 422)
     if account.user_id != user.id or account.status != 'connected':
         raise _bad('Choose a connected email account.')
     results = engine_adapter.preview(profile, account, keys)

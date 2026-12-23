@@ -102,7 +102,7 @@ def export_data(db: Session, user: User) -> dict:
 
 def delete_account(db: Session, user: User, password: str, confirm_text: str) -> None:
     if confirm_text.strip().upper() != 'DELETE':
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail='Type DELETE to confirm.')
+        raise HTTPException(status_code=422, detail='Type DELETE to confirm.')
     if not verify_password(user.password_hash, password or ''):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Password is incorrect.')
     profiles = db.query(Profile).filter(Profile.user_id == user.id).all()

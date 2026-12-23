@@ -66,9 +66,9 @@ function StatCard({
 }
 
 const STAGES: { key: string; label: string; note: string }[] = [
-  { key: 'generated', label: 'Request generated', note: 'Draft exists, not sent' },
-  { key: 'awaiting_response', label: 'Request sent', note: 'Waiting for a reply' },
-  { key: 'response_received', label: 'Response received', note: 'Broker answered' },
+  { key: 'generated', label: 'Requests generated', note: 'In your history: draft or sent' },
+  { key: 'sent', label: 'Requests sent', note: 'Left your mailbox' },
+  { key: 'responded', label: 'Response received', note: 'Broker answered' },
   { key: 'accepted', label: 'Removal accepted', note: 'Broker claims removed' },
   { key: 'verified', label: 'Actually confirmed', note: 'You checked the listing' },
 ];
@@ -120,9 +120,9 @@ export default function DashboardPage() {
   const t = data.totals;
   const pipeline = data.pipeline;
   const stageCounts = [
-    t.requests_generated,
-    t.requests_pending,
-    pipeline.response_received || 0,
+    pipeline.total || 0,
+    t.requests_sent,
+    pipeline.responded || 0,
     t.confirmed_removals,
     t.independently_verified,
   ];

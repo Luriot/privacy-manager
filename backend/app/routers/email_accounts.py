@@ -64,7 +64,7 @@ def create_imap_account(payload: ImapAccountCreate, user: User = Depends(require
             display_name=payload.display_name,
         )
     except mail_accounts.MailError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from None
+        raise HTTPException(status_code=422, detail=str(exc)) from None
     existing = (
         db.query(EmailAccount)
         .filter(EmailAccount.user_id == user.id, EmailAccount.provider == 'imap_smtp', EmailAccount.email_address == clean['email_address'])
