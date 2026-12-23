@@ -176,6 +176,11 @@ Verified in the development environment:
 - Alembic: `upgrade head`, `downgrade base`, and `upgrade head` again on a fresh SQLite database succeed.
 - End-to-end backend test with a mocked email provider: profile → campaign preview → send → reply sync → broker
   confirmed → independent verification; plus duplicate prevention, follow-ups and deletion.
+- `docker compose config` validates with Docker Compose v5.8.1 (`POSTGRES_PASSWORD` supplied).
+- A headless Chromium walkthrough of the built app covered first-run setup, profile creation, IMAP account
+  connection and assignment, broker search/detail, campaign preview and edit, pasted reply classification,
+  independent verification, inbox, activity, settings, dark mode and the mobile navigation drawer. No page errors
+  occurred (the only console entry was the expected 401 from the pre-login session probe).
 
 Docker was not available in the development environment, so the Compose stack could not be started here. The Compose
 file and both Dockerfiles are provided and validated structurally; run `docker compose build && docker compose up -d`
