@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-import json
-from datetime import datetime
-
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -31,11 +28,6 @@ from .campaigns import serialize_campaign
 from .inbox import serialize_message
 from .profiles import serialize_profile
 
-
-def _safe_datetime(value):
-    return value.isoformat() if isinstance(value, datetime) else value
-
-
 def export_data(db: Session, user: User) -> dict:
     profiles = db.query(Profile).filter(Profile.user_id == user.id).all()
     accounts = db.query(EmailAccount).filter(EmailAccount.user_id == user.id).all()
@@ -52,7 +44,7 @@ def export_data(db: Session, user: User) -> dict:
             engine_requests[str(profile.id)] = None
     return {
         'exported_at': utcnow().isoformat() + 'Z',
-        'user': {'email': user.email, 'display_name': user.display_name, 'created_at': _safe_datetime(user.created_at)},
+        'user': {'email': user.email, 'display_name': user.display_name, 'created_at': user.created_at},
         'profiles': [serialize_profile(profile) for profile in profiles],
         'email_accounts': [
             {
@@ -62,8 +54,8 @@ def export_data(db: Session, user: User) -> dict:
                 'display_name': account.display_name,
                 'status': account.status,
                 'scopes': account.scopes,
-                'last_sync_at': _safe_datetime(account.last_sync_at),
-                'created_at': _safe_datetime(account.created_at),
+                'last_sync_at': account.last_sync_at,
+                'created_at': account.created_at,
             }
             for account in accounts
         ],
@@ -71,7 +63,7 @@ def export_data(db: Session, user: User) -> dict:
         'requests': engine_requests,
         'messages': [serialize_message(row) for row in messages],
         'verifications': [
-            {'profile_id': row.profile_id, 'request_ref': row.request_ref, 'note': row.note, 'verified_at': _safe_datetime(row.verified_at)}
+            {'profile_id': row.profile_id, 'request_ref': row.request_ref, 'note': row.note, 'verified_at': row.verified_at}
             for row in verifications
         ],
         'audit_logs': [
@@ -81,7 +73,7 @@ def export_data(db: Session, user: User) -> dict:
                 'profile_id': row.profile_id,
                 'summary': row.summary,
                 'details': row.details,
-                'created_at': _safe_datetime(row.created_at),
+                'created_at': row.created_at,
             }
             for row in logs
         ],

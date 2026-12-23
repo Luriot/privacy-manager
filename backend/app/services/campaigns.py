@@ -21,9 +21,6 @@ from ..models import (
 )
 from . import audit
 
-TERMINAL_STATES = {'accepted', 'confirmed', 'closed', 'cancelled', 'failed'}
-
-
 def _bad(detail, code=status.HTTP_400_BAD_REQUEST) -> HTTPException:
     return HTTPException(status_code=code, detail=detail)
 

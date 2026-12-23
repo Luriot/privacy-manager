@@ -61,10 +61,3 @@ def decrypt_json(ciphertext: str | None) -> Any:
         return json.loads(Fernet(_key()).decrypt(ciphertext.encode('ascii')).decode('utf-8'))
     except (InvalidToken, ValueError, TypeError) as exc:
         raise CryptoError('Stored credentials could not be decrypted. Reconnect the email account.') from exc
-
-
-def mask_email(address: str) -> str:
-    local, _, domain = str(address or '').partition('@')
-    if not domain:
-        return ''
-    return (local[:1] + '***') if local else '***' + '@' + domain

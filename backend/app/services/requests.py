@@ -21,9 +21,6 @@ from ..models import (
 from . import audit, notifications
 from .campaigns import sync_items_for_profile, verified_refs
 
-TERMINAL = {'accepted', 'confirmed', 'closed', 'failed', 'cancelled', 'opt_out'}
-
-
 def _bad(detail: str, code=status.HTTP_400_BAD_REQUEST) -> HTTPException:
     return HTTPException(status_code=code, detail=detail)
 
@@ -61,9 +58,6 @@ def list_requests(db: Session, user: User, profile: Profile) -> dict:
         row['sent_at'] = datetime.fromtimestamp(row['sent_at'], tz=timezone.utc).replace(tzinfo=None) if row.get('sent_at') else None
         rows.append(row)
     outbox = engine_adapter.queued_mail(profile)
-    queued: dict[str, list[dict]] = {}
-    for item in outbox:
-        queued.setdefault(item['ref'], []).append(item)
     return {
         'profile_id': profile.id,
         'profile_name': profile.name,
@@ -72,7 +66,6 @@ def list_requests(db: Session, user: User, profile: Profile) -> dict:
         'to_read': snapshot.get('to_read', []),
         'verified': sorted(verified),
         'counts': _count(rows),
-        'queued_by_ref': queued,
     }
 
 

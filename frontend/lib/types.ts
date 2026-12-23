@@ -76,15 +76,11 @@ export interface Broker {
   email: string;
   website: string;
   rights_url: string;
-  form_url: string;
-  delete_url: string;
-  export_url: string;
   source: string;
   category: string;
   category_label: string;
   countries: string[];
   jurisdictions: string[];
-  registry_jurisdiction: string;
   email_optout: boolean;
   online_form: boolean;
   gdpr_request: boolean;
@@ -95,7 +91,6 @@ export interface Broker {
   business: boolean;
   platform: boolean;
   carrier: boolean;
-  regional: boolean;
   evidence_url: string;
   checked: string;
   status: string;
@@ -120,12 +115,8 @@ export interface BrokerList {
 }
 
 export interface Meta {
-  app_name: string;
-  environment: string;
   jurisdictions: Jurisdiction[];
-  broker_facets: BrokerFacets;
   oauth: { gmail_configured: boolean; microsoft_configured: boolean };
-  public_base_url: string;
 }
 
 export interface CampaignItem {
@@ -230,7 +221,6 @@ export interface RequestsResponse {
   to_read: string[];
   verified: string[];
   counts: Record<string, number>;
-  queued_by_ref: Record<string, QueuedMail[]>;
 }
 
 export interface Message {
@@ -307,7 +297,6 @@ export interface Dashboard {
     profile_id: number | null;
     created_at: string;
   }[];
-  profiles: { id: number; name: string; requests: number; verified?: number; error?: boolean }[];
   campaigns_active: number;
   email_accounts: { total: number; connected: number };
   unread_notifications: number;

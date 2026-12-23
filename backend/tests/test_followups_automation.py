@@ -95,7 +95,7 @@ def test_worker_respects_automation_opt_in_for_auto_sending(client, db, monkeypa
     assert summary['reminders'] >= 1
     assert summary['auto_sent'] == 0
     assert len(fake.sent) == 2  # two initial sends only
-    queued = client.get(f"/api/profiles/{profile['id']}/follow-ups").json()['items']
+    queued = client.get(f"/api/profiles/{profile['id']}/requests").json()['queued_mail']
     assert any(mail['label'] == 'reminder' for mail in queued)
 
     # Turning automatic sending on sends only queued follow-ups, never first letters.
@@ -108,7 +108,7 @@ def test_worker_respects_automation_opt_in_for_auto_sending(client, db, monkeypa
     summary = tasks.run_followups(db)
     assert summary['auto_sent'] >= 1
     assert len(fake.sent) == 3
-    after = client.get(f"/api/profiles/{profile['id']}/follow-ups").json()['items']
+    after = client.get(f"/api/profiles/{profile['id']}/requests").json()['queued_mail']
     assert after == []
 
 

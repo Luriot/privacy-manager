@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from fuck_data_brokers import laws
 
 from .. import engine_adapter
-from ..models import AutomationSetting, EmailAccount, Profile, RemovalVerification, User
+from ..models import AutomationSetting, EmailAccount, Profile, User
 from . import audit
 
 EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')

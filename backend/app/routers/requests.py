@@ -3,7 +3,6 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
-from .. import engine_adapter
 from ..database import get_db
 from ..deps import get_current_user, owned_profile, require_csrf
 from ..models import User
@@ -50,13 +49,3 @@ def send_followups(profile_id: int, user: User = Depends(require_csrf), db: Sess
     profile = owned_profile(db, user, profile_id)
     return request_service.send_followups(db, user, profile)
 
-
-@router.get('/follow-ups')
-def queued_followups(profile_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
-    profile = owned_profile(db, user, profile_id)
-    try:
-        return {'items': engine_adapter.queued_mail(profile)}
-    except engine_adapter.EngineUserError as exc:
-        from fastapi import HTTPException
-
-        raise HTTPException(status_code=400, detail=str(exc)) from None

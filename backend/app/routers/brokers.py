@@ -12,11 +12,6 @@ from ..services.campaigns import verified_refs
 router = APIRouter(prefix='/api/brokers', tags=['brokers'])
 
 
-@router.get('/facets')
-def broker_facets(user: User = Depends(get_current_user)) -> dict:
-    return brokers.facets()
-
-
 @router.get('')
 def list_brokers(
     q: str = '',

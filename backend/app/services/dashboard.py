@@ -53,20 +53,16 @@ def build_dashboard(db: Session, user: User) -> dict:
     queued_followups = 0
     engine_to_read = 0
     brokers_identified = 0
-    profile_summaries = []
     for profile in profiles:
         try:
             snapshot = engine_adapter.engine_state_for(profile)
         except engine_adapter.EngineUserError:
-            profile_summaries.append({'id': profile.id, 'name': profile.name, 'requests': 0, 'error': True})
             continue
         verified = verified_refs(db, profile.id)
         brokers_identified = max(brokers_identified, len(engine_adapter.catalog_for(profile.jurisdiction)))
         queued_followups += len(snapshot.get('queued_mail', []))
         engine_to_read += len(snapshot.get('to_read', []))
-        profile_count = 0
         for row in snapshot['requests']:
-            profile_count += 1
             pipeline['total'] += 1
             if row.get('answers') or any('  Reply: ' in str(line) for line in row.get('log', [])):
                 pipeline['responded'] += 1
@@ -98,7 +94,6 @@ def build_dashboard(db: Session, user: User) -> dict:
                 'due_at': _as_datetime(row.get('due_at')),
             }
             recent_requests.append(request_summary)
-        profile_summaries.append({'id': profile.id, 'name': profile.name, 'requests': profile_count, 'verified': len(verified)})
 
     if not profiles:
         brokers_identified = len(engine_adapter.offline_catalog())
@@ -194,7 +189,6 @@ def build_dashboard(db: Session, user: User) -> dict:
             }
             for row in recent_activity
         ],
-        'profiles': profile_summaries,
         'campaigns_active': campaigns_active,
         'email_accounts': {
             'total': len(accounts),

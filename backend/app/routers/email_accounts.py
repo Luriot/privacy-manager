@@ -15,7 +15,6 @@ from ..mail import oauth
 from ..models import Campaign, EmailAccount, Profile, User
 from ..schemas import ImapAccountCreate
 from ..services import audit, inbox
-from ..services.profiles import serialize_profile  # noqa: F401 - keeps module import graph tidy
 
 router = APIRouter(prefix='/api/email-accounts', tags=['email'])
 

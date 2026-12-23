@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import json
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import Response as RawResponse
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import CSRF_COOKIE, SESSION_COOKIE, get_current_user, require_csrf
-from ..models import AutomationSetting, Notification, User, utcnow
+from ..models import AutomationSetting, User, utcnow
 from ..schemas import AccountDelete, AutomationPayload
 from ..services import account as account_service
 from ..services import audit, notifications

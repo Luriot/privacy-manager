@@ -25,11 +25,10 @@ import re
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Iterator
+from typing import Callable, Iterator
 
 from fuck_data_brokers import (
     addresses,
-    clock,
     errors as fdb_errors,
     inbound,
     laws,
@@ -137,10 +136,6 @@ def engine_profile(profile: Profile, account: EmailAccount | None = None) -> dic
     if profile.reply_only:
         result['reply_only'] = True
     return result
-
-
-def engine_profile_state(profile: Profile, account: EmailAccount | None = None) -> dict:
-    return engine_profile(profile, account)
 
 
 def _prepare_state(state: dict, profile: Profile, account: EmailAccount | None) -> None:
@@ -616,12 +611,6 @@ def broker_overlay(profile: Profile, account: EmailAccount | None = None) -> dic
         return {'requests': by_broker, 'eligible': eligible, 'queued_mail': len(state.get('mail', []))}
 
 
-def read_engine_state(profile: Profile, account: EmailAccount | None = None) -> dict:
-    """Run a read-only callback against the engine state. Used by dashboard and catalog services."""
-    with open_engine(profile, account) as state:
-        return copy.deepcopy(state)
-
-
 def parse_message(raw: bytes) -> dict:
     """Safe plain-text view of a received message for conversation history."""
     message = email.message_from_bytes(raw, policy=email.policy.default)
@@ -664,7 +653,6 @@ __all__ = [
     'discard_drafts',
     'edit_request',
     'engine_profile',
-    'engine_profile_state',
     'engine_state_for',
     'list_requests',
     'mark_forms_submitted',
@@ -675,7 +663,6 @@ __all__ = [
     'preview',
     'profile_dir',
     'queued_mail',
-    'read_engine_state',
     'redraft',
     'remove_profile_dir',
     'request_views',

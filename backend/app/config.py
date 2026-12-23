@@ -41,7 +41,6 @@ class Settings(BaseSettings):
     # Security
     login_max_attempts: int = 10
     login_window_minutes: int = 5
-    max_upload_bytes: int = 1_000_000
 
     @property
     def data_path(self) -> Path:

@@ -13,7 +13,6 @@ import {
   Search,
   ShieldCheck,
   SlidersHorizontal,
-  X,
 } from 'lucide-react';
 import { api, errorMessage, query } from '@/lib/api';
 import type { Broker, BrokerList, Profile } from '@/lib/types';
@@ -498,7 +497,6 @@ export default function BrokersPage() {
                     <Capability active={broker.ccpa_request}>CCPA</Capability>
                     <span className="ml-auto inline-flex items-center gap-1 text-[10.5px] text-muted-foreground">
                       {broker.countries.join(' · ') || '—'}
-                      <X className="hidden" />
                     </span>
                   </div>
                 </button>
