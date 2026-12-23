@@ -81,7 +81,8 @@ async def crypto_error_handler(_request: Request, exc: CryptoError):
 @app.exception_handler(Exception)
 async def unexpected_error_handler(request: Request, exc: Exception):
     # Never echo exception text to clients: it can contain personal data or paths.
-    log.exception('Unhandled error on %s %s', request.method, request.url.path)
+    # Log only the class name and route; exception text can include SQL parameters or mail content.
+    log.error('Unhandled %s on %s %s', type(exc).__name__, request.method, request.url.path)
     return JSONResponse(status_code=500, content={'detail': 'An internal error occurred. Check the server logs.'})
 
 

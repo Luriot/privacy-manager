@@ -187,7 +187,13 @@ def update_profile(db: Session, user: User, profile: Profile, payload: dict) -> 
     try:
         account = profile.email_account
         rewritten = engine_adapter.redraft(profile, account if account and account.status == 'connected' else None)
-    except engine_adapter.EngineUserError:
+    except engine_adapter.EngineUserError as problem:
+        import logging
+
+        logging.getLogger(__name__).warning('Redraft failed for profile %s (%s)', profile.id, type(problem).__name__)
+        audit.record(db, user.id, 'request.redraft_failed', profile_id=profile.id, entity_type='profile', entity_id=profile.id,
+                     summary='Unsent drafts could not be rewritten automatically after the profile change. Review them before sending.')
+        db.commit()
         rewritten = []
     if rewritten:
         from .campaigns import sync_items_for_profile

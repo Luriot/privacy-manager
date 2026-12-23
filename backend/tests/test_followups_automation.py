@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import time
+from email.message import EmailMessage as StdEmailMessage
+from email.utils import formatdate
 
 from app import engine_adapter
 from app.models import Profile, User
@@ -128,3 +130,35 @@ def test_automation_settings_endpoint_round_trip_and_validation(client, db, app_
     assert body['sync_interval_minutes'] == 5  # clamped to the minimum
     assert body['followups_enabled'] is False
     assert body['notifications_enabled'] is False
+
+
+def _reply_raw(broker_email: str, subject: str, body: str) -> bytes:
+    message = StdEmailMessage()
+    message['From'] = broker_email
+    message['To'] = 'me@example.com'
+    message['Subject'] = subject
+    message['Message-ID'] = '<worker-reply-' + str(time.time_ns()) + '@broker.test>'
+    message['Date'] = formatdate()
+    message.set_content(body)
+    return message.as_bytes()
+
+
+def test_worker_inbox_sync_respects_interval_and_reads_replies(client, db, monkeypatch):
+    headers, user, account, profile = _setup(client, db)
+    fake = FakeMailClient()
+    _fake_provider(monkeypatch, fake)
+    broker = client.get('/api/brokers', params={'profile_id': profile['id'], 'eligible_only': True, 'page_size': 5}).json()['items'][0]
+    campaign, item = _create_and_send(client, headers, profile, account, broker)
+    outbound = fake.sent[0]
+    raw = _reply_raw(broker['email'], f"Re: {outbound['Subject']}", 'Your data has been deleted from our systems.')
+    fake.incoming = [(broker['email'], f"Re: {outbound['Subject']}", '<worker-reply@broker.test>', time.time(), '', lambda: raw)]
+
+    summary = tasks.run_mailbox_sync(db)
+    assert summary['synced'] == 1, summary
+    assert summary['messages'] == 1
+    assert client.get(f"/api/campaigns/{campaign['id']}").json()['items'][0]['state'] == 'accepted'
+
+    # The interval prevents the worker from hammering the provider on every tick.
+    again = tasks.run_mailbox_sync(db)
+    assert again['synced'] == 0
+    assert again['messages'] == 0

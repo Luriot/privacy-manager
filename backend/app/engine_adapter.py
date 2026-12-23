@@ -98,7 +98,10 @@ def profile_dir(profile_id: int) -> Path:
     directory = root / ('profile-' + str(int(profile_id)))
     if not directory.resolve().is_relative_to(root.resolve()):
         raise EngineUserError('Invalid profile directory.')
-    storage.private_folder(directory)
+    try:
+        storage.private_folder(directory)
+    except fdb_errors.Oops as problem:
+        raise EngineUserError(str(problem)) from None
     return directory
 
 
@@ -247,7 +250,7 @@ def open_engine(
             except EngineUserError:
                 raise
             except Exception as problem:  # noqa: BLE001
-                log.exception('Engine operation failed for profile %s', profile.id)
+                log.error('Engine operation failed for profile %s (%s)', profile.id, type(problem).__name__)
                 raise EngineUserError('The privacy engine could not complete this action.') from None
 
 

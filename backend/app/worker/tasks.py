@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_sessionmaker
 from ..models import AutomationSetting, EmailAccount, OAuthState, Profile, SessionToken, User, utcnow
+from .. import engine_adapter
 from ..services import inbox as inbox_service
 from ..services import requests as request_service
 from .celery_app import celery
@@ -38,6 +39,8 @@ def run_mailbox_sync(db: Session) -> dict:
             continue
         accounts = db.query(EmailAccount).filter(EmailAccount.user_id == user.id, EmailAccount.status == 'connected').all()
         for account in accounts:
+            if not inbox_service.profiles_for_account(db, user, account):
+                continue
             summary['accounts'] += 1
             if account.last_sync_at and account.last_sync_at > utcnow() - timedelta(minutes=max(1, automation.sync_interval_minutes)):
                 continue
@@ -48,7 +51,7 @@ def run_mailbox_sync(db: Session) -> dict:
             except HTTPException as exc:
                 db.rollback()
                 summary['errors'] += 1
-                log.warning('Mailbox sync failed for account %s: %s', account.id, str(exc.detail)[:200])
+                log.warning('Mailbox sync failed for account %s (HTTP %s)', account.id, exc.status_code)
             except Exception as exc:  # noqa: BLE001 - one mailbox must not stop the rest
                 db.rollback()
                 summary['errors'] += 1
@@ -72,7 +75,7 @@ def run_followups(db: Session) -> dict:
             except HTTPException as exc:
                 db.rollback()
                 summary['errors'] += 1
-                log.warning('Follow-up run failed for profile %s: %s', profile.id, str(exc.detail)[:200])
+                log.warning('Follow-up run failed for profile %s (HTTP %s)', profile.id, exc.status_code)
                 continue
             except Exception as exc:  # noqa: BLE001
                 db.rollback()
@@ -84,12 +87,17 @@ def run_followups(db: Session) -> dict:
                 if not account or account.status != 'connected':
                     continue
                 try:
+                    if not engine_adapter.queued_mail(profile):
+                        continue
+                except engine_adapter.EngineUserError:
+                    continue
+                try:
                     sent = request_service.send_followups(db, user, profile)
                     summary['auto_sent'] += len(sent.get('sent', []))
                 except HTTPException as exc:
                     db.rollback()
                     summary['errors'] += 1
-                    log.warning('Auto-send failed for profile %s: %s', profile.id, str(exc.detail)[:200])
+                    log.warning('Auto-send failed for profile %s (HTTP %s)', profile.id, exc.status_code)
                 except Exception as exc:  # noqa: BLE001
                     db.rollback()
                     summary['errors'] += 1

@@ -50,7 +50,7 @@ def build_dashboard(db: Session, user: User) -> dict:
     recent_requests: list[dict] = []
     queued_followups = 0
     engine_to_read = 0
-    brokers_identified = len(engine_adapter.offline_catalog())
+    brokers_identified = 0
     profile_summaries = []
     for profile in profiles:
         try:
@@ -94,6 +94,9 @@ def build_dashboard(db: Session, user: User) -> dict:
             }
             recent_requests.append(request_summary)
         profile_summaries.append({'id': profile.id, 'name': profile.name, 'requests': profile_count, 'verified': len(verified)})
+
+    if not profiles:
+        brokers_identified = len(engine_adapter.offline_catalog())
 
     verified_total = (
         db.query(RemovalVerification)
