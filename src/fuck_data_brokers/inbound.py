@@ -335,7 +335,7 @@ def imap_folder(name):
     return '"' + wire.replace('\\', '\\\\').replace('"', '\\"') + '"' if re.search(r'[ "\\]', wire) else wire
 
 
-def inbox(state, password=None, connect=None, missing=None, interactive=False):
+def inbox(state, password=None, connect=None, missing=None, interactive=False, on_message=None):
     """Read the brokers' replies straight from your own mailbox, the way a mail app does: this computer to your
     provider, nobody in between. It only looks, it changes nothing there, and it asks only for mail about your requests:
     mail whose subject carries one of your references or whose In-Reply-To or References header quotes a letter's
@@ -390,6 +390,10 @@ def inbox(state, password=None, connect=None, missing=None, interactive=False):
             found = unreadable(state, sent, seen, ref, raw, problem)
         if found:
             out.append(found)
+            if on_message is not None:
+                # Optional observer for applications built on this engine. It may read the message
+                # and its meaning, and must not change what the engine records.
+                on_message(found, raw)
 
     first = min((r['sent_at'] for r in sent.values()), default=0)
     settings = mailsettings.load(profile)
