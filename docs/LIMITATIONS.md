@@ -53,6 +53,9 @@ The first version is functional end to end, but it is deliberately honest about 
   between sends) and provider limits. The engine stops when a provider reports a sending limit.
 - **Docker Compose was validated structurally but not started in the development environment** used to build this
   milestone (no Docker daemon). The image builds, Compose stack and migrations should be verified on a Docker host.
+- **The all-in-one image uses SQLite and an internal periodic scheduler** instead of PostgreSQL, Celery and Redis. It
+  targets a single user or small household on one NAS; the Compose stack remains the multi-user option. Back up the
+  whole `/data` volume (database, profile data and encryption key) together. The published AIO image is `linux/amd64`.
 - **PostgreSQL is required in the bundled stack**; SQLite is supported for local development/tests. Some SQLite
   behavior (foreign keys) is enabled explicitly; backups for SQLite mean copying the database file and data folder.
 - **State import is `state.json` only.** The UI imports the engine state JSON into a new profile, preserving requests,

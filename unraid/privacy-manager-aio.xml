@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>PrivacyManager-AIO</Name>
+  <Repository>ghcr.io/luriot/privacy-manager-aio:latest</Repository>
+  <Registry>https://ghcr.io</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/Luriot/privacy-manager/issues</Support>
+  <Project>https://github.com/Luriot/privacy-manager</Project>
+  <Overview>Privacy Manager all-in-one: frontend, backend, scheduler, SQLite database and profile data in one container. One port (3000) and one persistent volume (/data). No external PostgreSQL or Redis required.</Overview>
+  <Category>Network:Web</Category>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/Luriot/privacy-manager/main/unraid/privacy-manager-aio.xml</TemplateURL>
+  <Config Name="Web UI port" Target="3000" Default="3000" Mode="tcp" Description="Web interface port" Type="Port" Display="always" Required="true" Mask="false">3000</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/privacy-manager-aio" Mode="rw" Description="SQLite database, profile files and encryption key. Back up this folder." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/privacy-manager-aio</Config>
+  <Config Name="Public base URL" Target="PUBLIC_BASE_URL" Default="http://localhost:3000" Description="Browser-facing origin, e.g. http://nas.local:3000 or https://privacy.example.com. Used for OAuth redirects. No trailing slash." Type="Variable" Display="always" Required="true" Mask="false">http://localhost:3000</Config>
+  <Config Name="Secure cookies" Target="COOKIE_SECURE" Default="false" Description="Set true only when served over HTTPS." Type="Variable" Display="always" Required="true" Mask="false">false</Config>
+  <Config Name="Encryption key" Target="ENCRYPTION_KEY" Default="" Description="Optional Fernet key. Leave empty and one is generated once in /data/.encryption_key. Keep /data backed up." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Allow registration" Target="ALLOW_REGISTRATION" Default="false" Description="Allow extra local accounts after the first administrator." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Session days" Target="SESSION_DAYS" Default="30" Description="Login session lifetime in days." Type="Variable" Display="advanced" Required="false" Mask="false">30</Config>
+  <Config Name="Mail allowed hosts" Target="MAIL_ALLOWED_HOSTS" Default="" Description="Comma-separated local/private SMTP or IMAP hosts you explicitly allow, if any." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Gmail client ID" Target="GMAIL_CLIENT_ID" Default="" Description="Optional Gmail OAuth client ID." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Gmail client secret" Target="GMAIL_CLIENT_SECRET" Default="" Description="Optional Gmail OAuth client secret." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Microsoft client ID" Target="MICROSOFT_CLIENT_ID" Default="" Description="Optional Microsoft Graph client ID." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Microsoft client secret" Target="MICROSOFT_CLIENT_SECRET" Default="" Description="Optional Microsoft Graph client secret." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Microsoft tenant" Target="MICROSOFT_TENANT" Default="common" Description="Microsoft tenant ID or common." Type="Variable" Display="advanced" Required="false" Mask="false">common</Config>
+</Container>

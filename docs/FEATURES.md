@@ -119,10 +119,13 @@ Status of the first functional version (v0.1.0).
   dark/light themes, loading skeletons, empty states, error states, confirmation dialogs.
 - Docker Compose stack with separate frontend, backend, worker, PostgreSQL and Redis services, persistent volumes,
   health checks and environment-based configuration; Alembic migrations.
+- Single-container AIO image and Unraid template (frontend, backend, scheduler, SQLite and `/data` volume) for
+  single-user NAS deployments, plus a GitHub Actions workflow that publishes the AIO, backend and frontend images to
+  GHCR on `main` and version tags.
 
 ## Tests
 
-- 39 backend tests covering auth/CSRF/session security, profile isolation and deletion, broker filters/capabilities,
+- 40 backend tests covering auth/CSRF/session security, profile isolation and deletion, broker filters/capabilities,
   campaign preview/edit/remove/cancel/duplicate prevention, form sheets, mocked Gmail send/reply workflow, spoofed
   sender handling, attention classification, manual reply paste, token encryption/refresh, follow-up generation and
   review/send, worker automation opt-in, OAuth start/callback and browser binding, redrafting, export and account

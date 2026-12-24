@@ -22,6 +22,14 @@ docker compose up -d
 Open **http://localhost:3000** and create the administrator account. The backend runs Alembic migrations on start.
 Only the frontend is published by default; the backend port is bound to localhost.
 
+### Unraid / all-in-one
+
+If you do not want to manage five containers, one container is enough:
+`ghcr.io/luriot/privacy-manager-aio:latest`. Use the ready-made
+[Unraid template](unraid/privacy-manager-aio.xml), publish port `3000`, mount one volume on `/data`, and set
+`PUBLIC_BASE_URL` (plus `COOKIE_SECURE=true` behind HTTPS). SQLite, the scheduler, the backend and the frontend are
+inside that single image. Full details: [docs/AIO.md](docs/AIO.md).
+
 ## What you get
 
 - Dashboard separating generated, sent, broker-confirmed and independently verified removals; a sent email is never shown as a deletion.
@@ -69,6 +77,9 @@ or run the jobs once with `../.venv/bin/python -m app.worker.run_once`.
 
 Environment-based; see [.env.example](.env.example).
 
+The all-in-one image only needs `PUBLIC_BASE_URL` and `COOKIE_SECURE` (see [docs/AIO.md](docs/AIO.md)); the other
+variables below apply to the Compose stack, optional OAuth, or both.
+
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `POSTGRES_PASSWORD` | required in Compose | Database password |
@@ -91,6 +102,7 @@ PostgreSQL volume, the backend data volume and the encryption key separately. De
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — engine audit, application architecture, data flow.
 - [docs/SECURITY.md](docs/SECURITY.md) — auth, CSRF, encryption, deletion, backups, OAuth verification.
+- [docs/AIO.md](docs/AIO.md) — single-container image and Unraid template.
 - [docs/OAUTH_SETUP.md](docs/OAUTH_SETUP.md) — Google and Microsoft OAuth setup.
 - [docs/FEATURES.md](docs/FEATURES.md) — implemented features.
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md) — known limitations.
