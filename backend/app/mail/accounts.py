@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 import re
+import ipaddress
+import socket
 from datetime import timedelta
 
 import httpx
@@ -12,6 +14,7 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..crypto import CryptoError, decrypt_json, encrypt_json
 from ..models import EmailAccount, utcnow
+from ..validation import valid_email
 
 log = logging.getLogger(__name__)
 
@@ -168,11 +171,12 @@ def validate_imap_settings(
     display_name: str = '',
 ) -> dict:
     host_re = re.compile(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*')
-    if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email_address):
+    if not valid_email(email_address.strip().lower()):
         raise MailError('Enter a valid email address.')
     for label, host in (('SMTP', smtp_host), ('IMAP', imap_host)):
         if not host or len(host) > 253 or not host_re.fullmatch(host.strip()):
             raise MailError(f'Enter a valid {label} server hostname, without a URL or port.')
+        ensure_public_mail_host(host, label=label, resolve=False)
     for label, port in (('SMTP', smtp_port), ('IMAP', imap_port)):
         if not isinstance(port, int) or not 1 <= port <= 65535:
             raise MailError(f'The {label} port must be between 1 and 65535.')
@@ -194,3 +198,40 @@ def validate_imap_settings(
         'imap_port': int(imap_port),
         'imap_security': imap_security,
     }
+
+
+def _allowed_mail_hosts() -> set[str]:
+    raw = str(getattr(get_settings(), 'mail_allowed_hosts', '') or '')
+    return {host.strip().lower().rstrip('.') for host in raw.split(',') if host.strip()}
+
+
+def _public_ip(address: str) -> bool:
+    try:
+        return ipaddress.ip_address(address.split('%', 1)[0]).is_global
+    except ValueError:
+        return False
+
+
+def ensure_public_mail_host(host: str, *, label: str = 'mail', resolve: bool = True) -> None:
+    """Reject local/private SMTP and IMAP destinations unless the operator allowlists them."""
+    hostname = str(host or '').strip().lower().rstrip('.')
+    if hostname in _allowed_mail_hosts():
+        return
+    if hostname == 'localhost' or hostname.endswith('.localhost'):
+        raise MailError(f'The {label} server must be a public address. Set MAIL_ALLOWED_HOSTS for your own local mail bridge.')
+    try:
+        address = ipaddress.ip_address(hostname)
+    except ValueError:
+        address = None
+    if address is not None:
+        if not address.is_global:
+            raise MailError(f'The {label} server must be a public address. Set MAIL_ALLOWED_HOSTS for your own local mail bridge.')
+        return
+    if not resolve:
+        return
+    try:
+        resolved = socket.getaddrinfo(hostname, None, type=socket.SOCK_STREAM)
+    except OSError:
+        raise MailError(f'Could not resolve the {label} server name. Check it and try again.') from None
+    if not resolved or any(not _public_ip(item[4][0]) for item in resolved):
+        raise MailError(f'The {label} server resolves to a private or local address. Set MAIL_ALLOWED_HOSTS only for your own mail bridge.')

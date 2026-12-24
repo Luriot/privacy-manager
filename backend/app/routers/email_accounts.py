@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,7 @@ from ..schemas import ImapAccountCreate
 from ..services import audit, inbox
 
 router = APIRouter(prefix='/api/email-accounts', tags=['email'])
+OAUTH_COOKIE = 'pm_oauth_nonce'
 
 
 def serialize_account(account: EmailAccount) -> dict:
@@ -97,17 +98,22 @@ def create_imap_account(payload: ImapAccountCreate, user: User = Depends(require
 
 
 @router.post('/oauth/{provider}/start')
-def oauth_start(provider: str, user: User = Depends(require_csrf), db: Session = Depends(get_db)) -> dict:
+def oauth_start(provider: str, response: Response, user: User = Depends(require_csrf), db: Session = Depends(get_db)) -> dict:
     try:
-        url = oauth.start(provider, user, db)
+        url, nonce = oauth.start(provider, user, db)
     except (oauth.OAuthError, mail_accounts.MailError) as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from None
+    response.set_cookie(
+        OAUTH_COOKIE, nonce, max_age=600, httponly=True, samesite='lax',
+        secure=get_settings().cookie_secure, path='/',
+    )
     return {'authorization_url': url}
 
 
 @router.get('/oauth/{provider}/callback')
 def oauth_callback(
     provider: str,
+    request: Request,
     code: str = Query(''),
     state: str = Query(''),
     error: str = Query(''),
@@ -115,15 +121,21 @@ def oauth_callback(
 ) -> RedirectResponse:
     origin = get_settings().public_origin
     if error:
-        return RedirectResponse(origin + '/email?oauth_error=' + quote('The provider declined or cancelled the sign-in.'), status_code=303)
+        response = RedirectResponse(origin + '/email?oauth_error=' + quote('The provider declined or cancelled the sign-in.'), status_code=303)
+        response.delete_cookie(OAUTH_COOKIE, path='/')
+        return response
     try:
-        account = oauth.exchange(provider, code, state, db)
+        account = oauth.exchange(provider, code, state, db, browser_nonce=request.cookies.get(OAUTH_COOKIE, ''))
     except (oauth.OAuthError, mail_accounts.MailError) as exc:
-        return RedirectResponse(origin + '/email?oauth_error=' + quote(str(exc)[:200]), status_code=303)
+        response = RedirectResponse(origin + '/email?oauth_error=' + quote(str(exc)[:200]), status_code=303)
+        response.delete_cookie(OAUTH_COOKIE, path='/')
+        return response
     audit.record(db, account.user_id, 'email_account.connected', entity_type='email_account', entity_id=account.id,
                  summary=f'{provider} mailbox connected.')
     db.commit()
-    return RedirectResponse(origin + '/email?connected=' + quote(provider), status_code=303)
+    response = RedirectResponse(origin + '/email?connected=' + quote(provider), status_code=303)
+    response.delete_cookie(OAUTH_COOKIE, path='/')
+    return response
 
 
 @router.post('/{account_id}/sync')

@@ -17,6 +17,7 @@ from .config import get_settings
 from .models import SessionToken, utcnow
 
 HASHER = PasswordHasher()
+DUMMY_PASSWORD_HASH = HASHER.hash('not-a-real-password')
 
 MIN_PASSWORD_LENGTH = 12
 MAX_PASSWORD_LENGTH = 128
@@ -75,7 +76,8 @@ class LoginThrottle:
         self._lock = threading.Lock()
         self._attempts: dict[str, deque[float]] = defaultdict(deque)
 
-    def blocked(self, key: str) -> int:
+    def begin_attempt(self, key: str) -> int:
+        """Reserve an attempt before expensive password work, so a burst cannot bypass the limit."""
         settings = get_settings()
         window = settings.login_window_minutes * 60
         now = time.monotonic()
@@ -85,11 +87,8 @@ class LoginThrottle:
                 attempts.popleft()
             if len(attempts) >= settings.login_max_attempts:
                 return max(1, int(attempts[0] + window - now))
+            attempts.append(now)
         return 0
-
-    def record_failure(self, key: str) -> None:
-        with self._lock:
-            self._attempts[key].append(time.monotonic())
 
     def clear(self, key: str) -> None:
         with self._lock:

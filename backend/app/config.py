@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     # Security
     login_max_attempts: int = 10
     login_window_minutes: int = 5
+    # Comma-separated hostnames allowed to resolve to local/private addresses (e.g. a local mail bridge).
+    mail_allowed_hosts: str = ''
 
     @property
     def data_path(self) -> Path:

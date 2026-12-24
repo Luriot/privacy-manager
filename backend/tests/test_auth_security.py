@@ -1,6 +1,15 @@
 import os
+import time
+from concurrent.futures import ThreadPoolExecutor
 
+from fastapi.testclient import TestClient
+
+from app.database import get_sessionmaker
+from app.main import app
 from app.models import SessionToken, User
+from app.routers import auth as auth_router
+from app.security import DUMMY_PASSWORD_HASH, login_throttle
+from app.validation import valid_email
 from .conftest import login, signup
 
 
@@ -90,3 +99,58 @@ def test_login_is_rate_limited(client, db):
     blocked = client.post('/api/auth/login', json={'email': 'me@example.com', 'password': 'wrong password here'})
     assert blocked.status_code == 429
     assert 'Retry-After' in blocked.headers
+
+
+def test_unknown_email_still_runs_password_verification(client, db, monkeypatch):
+    signup(client)
+    client.post('/api/auth/logout', headers={'X-CSRF-Token': client.cookies.get('pm_csrf')})
+    calls = []
+    monkeypatch.setattr(auth_router, 'verify_password', lambda password_hash, password: calls.append(password_hash) or False)
+    response = client.post('/api/auth/login', json={'email': 'nobody@example.com', 'password': 'wrong password here'})
+    assert response.status_code == 401
+    assert calls == [DUMMY_PASSWORD_HASH]
+
+
+def test_login_throttle_reserves_attempts_before_verification():
+    login_throttle.reset()
+    try:
+        for _ in range(10):
+            assert login_throttle.begin_attempt('192.0.2.1') == 0
+        assert login_throttle.begin_attempt('192.0.2.1') > 0
+    finally:
+        login_throttle.reset()
+
+
+def test_concurrent_first_user_registration_creates_one_account(app_env, monkeypatch):
+    real_hash = auth_router.hash_password
+
+    def slow_hash(password):
+        time.sleep(0.2)
+        return real_hash(password)
+
+    monkeypatch.setattr(auth_router, 'hash_password', slow_hash)
+
+    def register(email):
+        with TestClient(app) as test_client:
+            return test_client.post('/api/auth/register', json={
+                'email': email, 'password': 'correct horse battery',
+            }).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        statuses = sorted(pool.map(register, ['first@example.com', 'second@example.com']))
+    assert statuses == [200, 403]
+    db = get_sessionmaker()()
+    try:
+        assert db.query(User).count() == 1
+    finally:
+        db.close()
+
+
+def test_long_email_is_rejected_without_unbounded_regex_work(client):
+    headers = signup(client)
+    long_email = 'a@' + 'b.' * 10000 + '@'
+    assert not valid_email(long_email)
+    response = client.post('/api/profiles', headers=headers, json={
+        'name': 'Avery Exampleton', 'primary_email': long_email, 'jurisdiction': 'california',
+    })
+    assert response.status_code == 422

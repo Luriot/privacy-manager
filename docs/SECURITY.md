@@ -33,13 +33,14 @@ and `backend_data` in production.
 - Passwords require at least 12 characters, are hashed with Argon2id, and are limited to 128 characters.
 - Session tokens are 256-bit random values in `pm_session` (`HttpOnly`, `SameSite=Lax`, `Secure` when
   `COOKIE_SECURE=true`). Only their SHA-256 hash is stored.
-- Login attempts are throttled in-process by client address (10 attempts per 5 minutes by default) with identical
-  error messages for unknown email and wrong password.
+- Login attempts are throttled in-process by client address (10 attempts per 5 minutes by default); attempts are
+  reserved before password verification so a concurrent burst cannot bypass the limit. Unknown email and wrong
+  password both run Argon2 and return identical errors.
 - Password change requires the current password and revokes every other session of that user.
 - CSRF: every mutating API call requires `X-CSRF-Token` matching the token stored with the session. The token is also
   in a readable `pm_csrf` cookie so the same-origin frontend can attach it. Cross-site forms cannot read it.
-- OAuth callbacks are unauthenticated by design but require a valid single-use `state` bound to the initiating user and
-  expire after 10 minutes; PKCE (`S256`) is used for both providers.
+- OAuth callbacks are unauthenticated by design but require a valid single-use `state` bound to the initiating browser
+  by an HttpOnly nonce cookie and expire after 10 minutes; PKCE (`S256`) is used for both providers.
 
 ## Authorization and profile isolation
 
@@ -63,6 +64,9 @@ and `backend_data` in production.
 - During an engine send or sync, the adapter writes a secret-free `mail.json` and passes the short-lived access token or
   password through the process environment, restoring the previous environment afterwards. Credentials are not put on
   command lines or in rendered pages.
+- SMTP/IMAP hosts are validated at account creation (syntax and literal local/private addresses) and resolved again
+  immediately before each engine connection. Loopback, private, link-local and other non-global destinations are
+  rejected unless the operator explicitly lists the hostname in `MAIL_ALLOWED_HOSTS` (for a local mail bridge).
 - Gmail OAuth requests only `gmail.send` and `gmail.readonly`. Microsoft Graph requests `offline_access User.Read
   Mail.Send Mail.Read`. No unrestricted mailbox APIs are requested.
 - The worker and backend use the same `ENCRYPTION_KEY`; changing it makes old credentials unreadable. Reconnect accounts
@@ -94,8 +98,9 @@ Details and step-by-step instructions are in [OAUTH_SETUP.md](OAUTH_SETUP.md).
 - Security headers: API responses set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
   `Referrer-Policy: no-referrer`, `Permissions-Policy`, `Cache-Control: no-store`, and HSTS when `COOKIE_SECURE=true`.
   The Next.js app sets the same baseline headers.
-- Logs: request logs contain only method, path, status and duration — no query strings, bodies, addresses or tokens.
-  Exceptions from the engine are mapped to user-safe messages; unexpected exceptions return a generic 500.
+- Logs: Uvicorn access logging is disabled in the container (`--no-access-log`); application request logs contain only
+  method, path, status and duration — no query strings, bodies, addresses or tokens. Exceptions from the engine are
+  mapped to user-safe messages; unexpected exceptions return a generic 500.
 - Email content is parsed into plain text, markup stripped, stored capped at 200k characters, and rendered inside a
   `<pre>` text node. No remote images, scripts or links are auto-opened. The engine never clicks broker links.
 - The frontend has no third-party scripts, analytics, external fonts or image beacons. Fonts are bundled packages.

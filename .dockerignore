@@ -11,7 +11,9 @@ backend/__pycache__
 data
 backend/data
 .local-data
-.env
+**/.env
+**/.env.*
+!**/.env.example
 *.db
 *.sqlite
 docs

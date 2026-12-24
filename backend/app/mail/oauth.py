@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import logging
 import secrets
 from datetime import timedelta
@@ -37,7 +38,11 @@ def _pkce() -> tuple[str, str]:
     return verifier, challenge
 
 
-def start(provider: str, user: User, db: Session) -> str:
+def _browser_hash(nonce: str) -> str:
+    return hashlib.sha256(nonce.encode('utf-8')).hexdigest()
+
+
+def start(provider: str, user: User, db: Session) -> tuple[str, str]:
     settings = get_settings()
     if provider == 'gmail':
         if not settings.gmail_configured:
@@ -61,11 +66,13 @@ def start(provider: str, user: User, db: Session) -> str:
     db.query(OAuthState).filter(OAuthState.expires_at < utcnow()).delete(synchronize_session=False)
     verifier, challenge = _pkce()
     state_id = secrets.token_urlsafe(32)
+    browser_nonce = secrets.token_urlsafe(32)
     db.add(OAuthState(
         id=state_id,
         user_id=user.id,
         provider=provider,
         code_verifier=verifier,
+        browser_hash=_browser_hash(browser_nonce),
         expires_at=utcnow() + timedelta(minutes=10),
     ))
     db.commit()
@@ -82,7 +89,7 @@ def start(provider: str, user: User, db: Session) -> str:
         params.update(access_type='offline', prompt='consent', include_granted_scopes='true')
     else:
         params['response_mode'] = 'query'
-    return authorize + '?' + urlencode(params)
+    return authorize + '?' + urlencode(params), browser_nonce
 
 
 def _fetch_address(provider: str, access_token: str) -> str:
@@ -103,12 +110,14 @@ def _fetch_address(provider: str, access_token: str) -> str:
     return address.lower()
 
 
-def exchange(provider: str, code: str, state_id: str, db: Session) -> EmailAccount:
+def exchange(provider: str, code: str, state_id: str, db: Session, browser_nonce: str = '') -> EmailAccount:
     if not isinstance(code, str) or not code or len(code) > 4096:
         raise OAuthError('The provider did not return an authorization code.')
     state = db.get(OAuthState, state_id or '')
     if not state or state.provider != provider or state.expires_at <= utcnow():
         raise OAuthError('The sign-in link expired or was already used. Start again.')
+    if not state.browser_hash or not browser_nonce or not hmac.compare_digest(state.browser_hash, _browser_hash(browser_nonce)):
+        raise OAuthError('The sign-in link does not belong to this browser session. Start again.')
     user = db.get(User, state.user_id)
     if not user:
         raise OAuthError('The sign-in link belongs to an unknown user.')

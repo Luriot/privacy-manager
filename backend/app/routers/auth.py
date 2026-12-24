@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import re
+import threading
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
@@ -13,6 +14,7 @@ from ..deps import CSRF_COOKIE, SESSION_COOKIE, get_current_user, require_csrf
 from ..models import SessionToken, User, utcnow
 from ..schemas import Credentials, PasswordChange
 from ..security import (
+    DUMMY_PASSWORD_HASH,
     hash_password,
     login_throttle,
     new_session,
@@ -20,9 +22,16 @@ from ..security import (
     validate_password,
     verify_password,
 )
-from . import EMAIL_RE
+from ..validation import valid_email
 
 router = APIRouter(prefix='/api/auth', tags=['auth'])
+_BOOTSTRAP_LOCK = threading.Lock()
+
+
+def _serialize_bootstrap(db: Session) -> None:
+    """Keep the first-user decision atomic inside one process and across PostgreSQL workers."""
+    if db.bind is not None and db.bind.dialect.name == 'postgresql':
+        db.execute(text('SELECT pg_advisory_xact_lock(:key)'), {'key': 72340172838076673})
 
 
 def _set_session(response: Response, token: str, csrf: str) -> None:
@@ -45,7 +54,7 @@ def _clear_cookies(response: Response) -> None:
 
 def _create_user(db: Session, email: str, password: str, display_name: str) -> User:
     email = str(email or '').strip().lower()
-    if not EMAIL_RE.fullmatch(email) or len(email) > 320:
+    if not valid_email(email):
         raise HTTPException(status_code=422, detail='Enter a valid email address.')
     problems = validate_password(password, email)
     if problems:
@@ -98,19 +107,23 @@ def auth_status(request: Request, db: Session = Depends(get_db)) -> dict:
 
 @router.post('/setup')
 def setup(payload: Credentials, response: Response, db: Session = Depends(get_db)) -> dict:
-    if db.query(User).count() > 0:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail='Setup has already been completed. Sign in instead.')
-    user = _create_user(db, payload.email, payload.password, payload.display_name or 'Me')
-    return _login_response(db, response, user)
+    with _BOOTSTRAP_LOCK:
+        _serialize_bootstrap(db)
+        if db.query(User).count() > 0:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail='Setup has already been completed. Sign in instead.')
+        user = _create_user(db, payload.email, payload.password, payload.display_name or 'Me')
+        return _login_response(db, response, user)
 
 
 @router.post('/register')
 def register(payload: Credentials, response: Response, db: Session = Depends(get_db)) -> dict:
     settings = get_settings()
-    if db.query(User).count() == 0:
-        # First user can always set up.
-        user = _create_user(db, payload.email, payload.password, payload.display_name or 'Me')
-        return _login_response(db, response, user)
+    with _BOOTSTRAP_LOCK:
+        _serialize_bootstrap(db)
+        if db.query(User).count() == 0:
+            # First user can always set up.
+            user = _create_user(db, payload.email, payload.password, payload.display_name or 'Me')
+            return _login_response(db, response, user)
     if not settings.allow_registration:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Registration is disabled on this server.')
     if db.query(User).filter(User.email == payload.email.strip().lower()).first():
@@ -122,7 +135,7 @@ def register(payload: Credentials, response: Response, db: Session = Depends(get
 @router.post('/login')
 def login(payload: Credentials, request: Request, response: Response, db: Session = Depends(get_db)) -> dict:
     key = request.client.host if request.client else 'unknown'
-    wait = login_throttle.blocked(key)
+    wait = login_throttle.begin_attempt(key)
     if wait:
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -131,8 +144,8 @@ def login(payload: Credentials, request: Request, response: Response, db: Sessio
         )
     email = str(payload.email or '').strip().lower()
     user = db.query(User).filter(User.email == email).first()
-    if not user or not verify_password(user.password_hash, payload.password or ''):
-        login_throttle.record_failure(key)
+    password_ok = verify_password(user.password_hash if user else DUMMY_PASSWORD_HASH, payload.password or '')
+    if not user or not password_ok:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid email or password.')
     login_throttle.clear(key)
     # Opportunistic cleanup of expired sessions.

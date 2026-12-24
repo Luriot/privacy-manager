@@ -11,9 +11,9 @@ from fuck_data_brokers import laws
 
 from .. import engine_adapter
 from ..models import AutomationSetting, EmailAccount, Profile, User
+from ..validation import valid_email
 from . import audit
 
-EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 PHONE_RE = re.compile(r'^\+?[\d\s().-]+$')
 
 
@@ -45,7 +45,7 @@ def _clean_list(values, label: str, limit: int, max_len: int) -> list[str]:
 def _emails(values, label: str, limit: int) -> list[str]:
     cleaned = _clean_list(values, label, limit, 320)
     for address in cleaned:
-        if not EMAIL_RE.fullmatch(address):
+        if not valid_email(address):
             raise _bad(label + ' contains an invalid email address.')
     return [address.lower() for address in cleaned]
 
@@ -126,7 +126,7 @@ def _apply(profile: Profile, payload: dict, db: Session, user: User) -> Profile:
     if not name or len(name) > 200:
         raise _bad('Enter the full name used in removal requests.')
     primary_email = str(payload.get('primary_email') or '').strip().lower()
-    if not EMAIL_RE.fullmatch(primary_email):
+    if not valid_email(primary_email):
         raise _bad('Enter a valid primary email address.')
     extra = _emails(payload.get('extra_emails') or [], 'Other email addresses', 10)
     if primary_email in extra:

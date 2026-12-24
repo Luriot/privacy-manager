@@ -56,6 +56,7 @@ class OAuthState(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
     provider: Mapped[str] = mapped_column(String(20))
     code_verifier: Mapped[str] = mapped_column(String(256), default='')
+    browser_hash: Mapped[str] = mapped_column(String(64), default='', server_default='')
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(DateTime)
 

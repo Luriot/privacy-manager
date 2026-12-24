@@ -86,6 +86,26 @@ def test_oauth_callback_exchanges_code_and_stores_encrypted_tokens(client, db, m
     assert client.get('/api/email-accounts').json()[0]['email_address'] == 'me@example.com'
 
 
+def test_oauth_callback_requires_the_browser_that_started_the_flow(client, db, monkeypatch):
+    headers = signup(client)
+    _configure_google(monkeypatch)
+    started = client.post('/api/email-accounts/oauth/gmail/start', headers=headers).json()
+    state_id = parse_qs(urlsplit(started['authorization_url']).query)['state'][0]
+    assert client.cookies.get('pm_oauth_nonce')
+
+    # A different browser has the state URL but not the nonce cookie set by /start.
+    client.cookies.delete('pm_oauth_nonce')
+    callback = client.get(
+        '/api/email-accounts/oauth/gmail/callback',
+        params={'code': 'auth-code-123', 'state': state_id},
+        follow_redirects=False,
+    )
+    assert callback.status_code == 303
+    assert 'oauth_error=' in callback.headers['location']
+    assert db.get(OAuthState, state_id) is not None
+    assert db.query(EmailAccount).count() == 0
+
+
 def test_oauth_start_reports_missing_configuration(client, db, app_env):
     headers = signup(client)
     response = client.post('/api/email-accounts/oauth/gmail/start', headers=headers)

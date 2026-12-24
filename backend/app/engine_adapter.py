@@ -47,6 +47,7 @@ from fuck_data_brokers import (
 from sqlalchemy.orm import Session
 
 from .config import get_settings
+from .mail import accounts as mail_accounts
 from .models import EmailAccount, Profile
 
 log = logging.getLogger(__name__)
@@ -195,6 +196,11 @@ def _write_mail_settings(account: EmailAccount, access_token: str | None, smtp_p
     else:
         if not smtp_password and not imap_password:
             raise EngineUserError('No password is available for this email account.')
+        try:
+            mail_accounts.ensure_public_mail_host(account.smtp_host, label='SMTP')
+            mail_accounts.ensure_public_mail_host(account.imap_host, label='IMAP')
+        except mail_accounts.MailError as exc:
+            raise EngineUserError(str(exc)) from None
         config = {
             'email': account.email_address,
             'transport': 'smtp',
