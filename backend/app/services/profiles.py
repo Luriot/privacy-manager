@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 
 from fastapi import HTTPException, status
@@ -105,6 +106,7 @@ def serialize_profile(profile: Profile) -> dict:
         'postal_code': profile.postal_code,
         'other_info': dict(profile.other_info or {}),
         'reply_only': bool(profile.reply_only),
+        'alias_domain': profile.alias_domain or '',
         'email_account_id': profile.email_account_id,
         'email_account': (
             {
@@ -157,6 +159,10 @@ def _apply(profile: Profile, payload: dict, db: Session, user: User) -> Profile:
     profile.postal_code = ' '.join(str(payload.get('postal_code') or '').split())[:30]
     profile.other_info = _other_info(payload.get('other_info'))
     profile.reply_only = bool(payload.get('reply_only', False))
+    alias_domain = str(payload.get('alias_domain') or '').strip().lower().lstrip('@')
+    if alias_domain and (len(alias_domain) > 255 or not re.fullmatch(r'([a-z0-9-]+\.)+[a-z]{2,}', alias_domain)):
+        raise _bad('That does not look like a domain, such as optout.example.com.')
+    profile.alias_domain = alias_domain
     profile.email_account = account
     return profile
 
@@ -171,6 +177,62 @@ def create_profile(db: Session, user: User, payload: dict) -> Profile:
                  summary='Profile created.')
     db.commit()
     return profile
+
+
+def import_profile_state(db: Session, user: User, payload: dict) -> dict:
+    raw = payload.get('state')
+    if not isinstance(raw, dict):
+        raise _bad('Choose a state file exported from the Python engine.')
+    try:
+        if len(json.dumps(raw, separators=(',', ':'))) > 5_000_000:
+            raise _bad('That state file is too large to import (maximum 5 MB).')
+    except (TypeError, ValueError):
+        raise _bad('The state file is not valid JSON data.') from None
+    source = raw.get('profile')
+    if not isinstance(source, dict):
+        raise _bad('The state file has no profile. Export it from the engine first.')
+    if not isinstance(raw.get('brokers'), dict) or not isinstance(raw.get('requests'), dict):
+        raise _bad('The state file must contain broker and request objects.')
+    email2 = source.get('email2') or ''
+    extra = [part.strip() for part in str(email2).split(',') if part.strip()]
+    account_id = payload.get('email_account_id')
+    profile_data = {
+        'name': str(source.get('name') or ''),
+        'primary_email': str(source.get('email') or ''),
+        'extra_emails': extra,
+        'jurisdiction': str(source.get('place') or ''),
+        'country': str(source.get('country') or ''),
+        'city': str(source.get('city') or ''),
+        'region': str(source.get('region') or ''),
+        'reply_only': bool(source.get('reply_only')),
+        'alias_domain': str(source.get('alias_domain') or ''),
+        'email_account_id': account_id,
+    }
+    profile = Profile(user_id=user.id)
+    _apply(profile, profile_data, db, user)
+    db.add(profile)
+    db.commit()
+    db.refresh(profile)
+    try:
+        engine_adapter.import_state(profile, raw, profile.email_account)
+    except engine_adapter.EngineUserError as exc:
+        engine_adapter.remove_profile_dir(profile.id)
+        db.delete(profile)
+        db.commit()
+        raise _bad(str(exc)) from None
+    rewritten = 0
+    try:
+        rewritten = len(engine_adapter.redraft(profile, profile.email_account))
+    except engine_adapter.EngineUserError:
+        rewritten = 0
+    audit.record(db, user.id, 'profile.imported', profile_id=profile.id, entity_type='profile', entity_id=profile.id,
+                 summary=f"Imported engine state with {len(raw.get('requests') or {})} request(s) and {len(raw.get('brokers') or {})} broker(s).")
+    db.commit()
+    return {
+        'profile': serialize_profile(profile),
+        'imported': {'requests': len(raw.get('requests') or {}), 'brokers': len(raw.get('brokers') or {})},
+        'rewritten': rewritten,
+    }
 
 
 def update_profile(db: Session, user: User, profile: Profile, payload: dict) -> Profile:

@@ -31,6 +31,7 @@ class ProfilePayload(BaseModel):
     postal_code: str = ''
     other_info: dict[str, str] = Field(default_factory=dict)
     reply_only: bool = False
+    alias_domain: str = ''
     email_account_id: int | None = None
 
 
@@ -49,6 +50,7 @@ class ProfileUpdate(BaseModel):
     postal_code: str | None = None
     other_info: dict[str, str] | None = None
     reply_only: bool | None = None
+    alias_domain: str | None = None
     email_account_id: int | None = None
 
 
@@ -92,6 +94,24 @@ class ManualReply(BaseModel):
 
 class VerificationCreate(BaseModel):
     note: str = ''
+
+
+class FormProblemPayload(BaseModel):
+    reason: str
+
+
+class FormCheckPayload(BaseModel):
+    url: str = ''
+
+
+class CarrierChoice(BaseModel):
+    phone: str | None = None
+    drop: bool = False
+
+
+class ImportStatePayload(BaseModel):
+    state: dict
+    email_account_id: int | None = None
 
 
 class AutomationPayload(BaseModel):

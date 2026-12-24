@@ -111,6 +111,7 @@ class Profile(Base):
     postal_code: Mapped[str] = mapped_column(String(30), default='')
     other_info: Mapped[dict] = mapped_column(JSON, default=dict)
     reply_only: Mapped[bool] = mapped_column(Boolean, default=False)
+    alias_domain: Mapped[str] = mapped_column(String(255), default='', server_default='')
     email_account_id: Mapped[int | None] = mapped_column(
         ForeignKey('email_accounts.id', ondelete='SET NULL'), nullable=True
     )

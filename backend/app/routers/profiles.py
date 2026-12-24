@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..deps import get_current_user, owned_profile, require_csrf
 from ..models import Profile, User
-from ..schemas import ProfilePayload, ProfileUpdate
+from ..schemas import ImportStatePayload, ProfilePayload, ProfileUpdate
 from ..services import profiles as profile_service
 
 router = APIRouter(prefix='/api/profiles', tags=['profiles'])
@@ -22,6 +22,11 @@ def list_profiles(user: User = Depends(get_current_user), db: Session = Depends(
 def create_profile(payload: ProfilePayload, user: User = Depends(require_csrf), db: Session = Depends(get_db)) -> dict:
     profile = profile_service.create_profile(db, user, payload.model_dump())
     return profile_service.serialize_profile(profile)
+
+
+@router.post('/import', status_code=201)
+def import_profile(payload: ImportStatePayload, user: User = Depends(require_csrf), db: Session = Depends(get_db)) -> dict:
+    return profile_service.import_profile_state(db, user, payload.model_dump())
 
 
 @router.get('/{profile_id}')

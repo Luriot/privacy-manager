@@ -54,6 +54,7 @@ export interface Profile {
   postal_code: string;
   other_info: Record<string, string>;
   reply_only: boolean;
+  alias_domain: string;
   email_account_id: number | null;
   email_account: { id: number; email_address: string; provider: string; status: string } | null;
   created_at: string;
@@ -198,10 +199,55 @@ export interface RequestRow {
   answers: string[];
   log: string[];
   pending_followups: string[];
+  form_check?: FormCheck | null;
   profile_id?: number;
   profile_name?: string;
   verified?: boolean;
   campaign?: { campaign_id: number; campaign_name: string } | null;
+}
+
+export interface FormCheck {
+  url: string;
+  made_with: string;
+  needs: string[];
+  may_need: string[];
+  optional: string[];
+  requirements_verified: boolean;
+  checked: string;
+  meaning: string;
+  email_check?: boolean;
+  phone_check?: boolean;
+  fields?: { label: string; type?: string; required?: string; asks?: string }[];
+}
+
+export interface CarrierStep {
+  do: string;
+  where: string;
+}
+
+export interface CarrierRow {
+  key: string;
+  name: string;
+  yours: boolean;
+  phone: string;
+  covers: string[];
+  letter_to: string;
+  form: string;
+  form_needs: string;
+  download_your_data: string;
+  steps: CarrierStep[];
+}
+
+export interface CarrierListing {
+  carriers: CarrierRow[];
+  not_on_the_list_yet: { name: string; why: string }[];
+}
+
+export interface CarrierChoiceResult {
+  carrier: string;
+  yours: boolean;
+  request: RequestRow | null;
+  listing: CarrierListing;
 }
 
 export interface QueuedMail {

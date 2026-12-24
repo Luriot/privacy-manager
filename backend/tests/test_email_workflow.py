@@ -107,6 +107,24 @@ def test_sending_and_reply_confirm_workflow_with_mocked_provider(client, db, mon
     assert db.query(EmailMessage).filter(EmailMessage.user_id == account.user_id).count() == 2  # outbound + inbound
 
 
+def test_send_request_draft_endpoint_uses_the_assigned_mailbox(client, db, monkeypatch):
+    headers, account, profile = _gmail_profile(client, db)
+    fake = FakeMailClient()
+    _fake_provider(monkeypatch, fake)
+    eligible = client.get('/api/brokers', params={'profile_id': profile['id'], 'eligible_only': True, 'page_size': 5}).json()['items']
+    campaign = _create_campaign(client, headers, profile, account, [eligible[0]['key']], 'Single send')
+    item = campaign['items'][0]
+    response = client.post(
+        f"/api/profiles/{profile['id']}/requests/{item['request_ref']}/send",
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()['sent'] is True
+    assert len(fake.sent) == 1
+    outbound = db.query(EmailMessage).filter(EmailMessage.request_ref == item['request_ref'], EmailMessage.direction == 'outbound').all()
+    assert any(row.source == 'request' for row in outbound)
+
+
 def test_attention_classification_review_and_manual_paste(client, db, monkeypatch):
     headers, account, profile = _gmail_profile(client, db)
     fake = FakeMailClient()

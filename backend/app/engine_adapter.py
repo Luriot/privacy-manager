@@ -30,6 +30,7 @@ from typing import Callable, Iterator
 from fuck_data_brokers import (
     addresses,
     errors as fdb_errors,
+    formcheck,
     inbound,
     laws,
     mailsettings,
@@ -136,6 +137,8 @@ def engine_profile(profile: Profile, account: EmailAccount | None = None) -> dic
         result['email2'] = ', '.join(others)
     if profile.reply_only:
         result['reply_only'] = True
+    if profile.alias_domain:
+        result['alias_domain'] = profile.alias_domain
     return result
 
 
@@ -388,6 +391,7 @@ def request_views(state: dict) -> list[dict]:
             'pending_followups': queued.get(ref, []),
             'draft_path': request.get('draft', ''),
             'law': request.get('law', ''),
+            'form_check': dict(request.get('form_check') or {}),
         })
     rows.sort(key=lambda row: (row['broker_name'].lower(), row['sent_at'] or 0))
     return rows
@@ -573,6 +577,94 @@ def paste_reply(profile: Profile, ref: str, text: str, automatic: bool = False) 
             return replies.read_reply(state, ref, text, automatic=automatic)
         except fdb_errors.Oops as problem:
             raise _wrap(problem) from None
+
+
+def _safe_action_result(result: dict) -> dict:
+    value = copy.deepcopy(result)
+    answer = value.get('answer')
+    if isinstance(answer, dict):
+        answer.pop('draft', None)
+    return value
+
+
+def form_problem(profile: Profile, ref: str, reason: str) -> dict:
+    with open_engine(profile, save=True) as state:
+        return _safe_action_result(tracker.form_problem(state, ref, reason))
+
+
+def form_demands_id(profile: Profile, ref: str) -> dict:
+    with open_engine(profile, save=True) as state:
+        return _safe_action_result(tracker.form_demands_id(state, ref))
+
+
+def check_form(profile: Profile, ref: str, url: str = '') -> dict:
+    with open_engine(profile, save=True) as state:
+        return formcheck.form_check(state, ref, url)
+
+
+def _ensure_telecom(state: dict) -> None:
+    for key, broker in offline_catalog().items():
+        if telecom.is_tel(key) and key not in state['brokers']:
+            state['brokers'][key] = copy.deepcopy(broker)
+
+
+def _telecom_keys(state: dict) -> dict[str, str]:
+    return {broker.get('name', key): key for key, broker in state['brokers'].items() if telecom.is_tel(key)}
+
+
+def telecom_listing(profile: Profile) -> dict:
+    with open_engine(profile, save=True) as state:
+        _ensure_telecom(state)
+        listing = telecom.listing(state)
+        keys = _telecom_keys(state)
+        for row in listing['carriers']:
+            row['key'] = keys.get(row['name'], '')
+        return listing
+
+
+def telecom_choose(profile: Profile, key: str, phone: str | None = None, drop: bool = False) -> dict:
+    with open_engine(profile, save=True) as state:
+        _ensure_telecom(state)
+        key = str(key or '')
+        if key not in state['brokers'] or not telecom.is_tel(key):
+            raise EngineUserError('Choose a phone company from the list.')
+        telecom.choose(state, key, phone, drop)
+        request = None
+        if not drop:
+            tracker.redraft(state)
+            request = tracker.telecom_letter(state, key)
+        listing = telecom.listing(state)
+        keys = _telecom_keys(state)
+        for row in listing['carriers']:
+            row['key'] = keys.get(row['name'], '')
+        ref = request['ref'] if request else ''
+        view = next((row for row in request_views(state) if row['ref'] == ref), None) if ref else None
+        return {
+            'carrier': state['brokers'][key]['name'],
+            'yours': not drop,
+            'request': view,
+            'listing': listing,
+        }
+
+
+def import_state(profile: Profile, raw_state: dict, account: EmailAccount | None = None) -> None:
+    if not isinstance(raw_state, dict):
+        raise EngineUserError('The imported file must contain an engine state object.')
+    if not isinstance(raw_state.get('brokers'), dict) or not isinstance(raw_state.get('requests'), dict):
+        raise EngineUserError('The imported state must contain broker and request objects.')
+    normalized = copy.deepcopy(raw_state)
+    normalized['profile'] = engine_profile(profile, account)
+    directory = profile_dir(profile.id)
+    try:
+        with _ENGINE_LOCK:
+            with _environment({'FDB_HOME': str(directory)}):
+                with storage.one_at_a_time():
+                    storage.save(normalized)
+    except fdb_errors.Oops as problem:
+        raise _wrap(problem) from None
+    except Exception as problem:  # noqa: BLE001
+        log.error('Engine import failed for profile %s (%s)', profile.id, type(problem).__name__)
+        raise EngineUserError('The imported state could not be saved.') from None
 
 
 def engine_state_for(profile: Profile, account: EmailAccount | None = None) -> dict:

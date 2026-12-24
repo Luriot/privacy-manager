@@ -50,3 +50,8 @@ message.txt
 
 # TypeScript build info
 *.tsbuildinfo
+
+# Browser E2E runtime data
+.e2e-runtime/
+frontend/test-results/
+frontend/playwright-report/

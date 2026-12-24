@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Pencil, Plus, ShieldAlert, Trash2, UserRound } from 'lucide-react';
+import { Pencil, Plus, ShieldAlert, Trash2, Upload, UserRound } from 'lucide-react';
 import { api, errorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import type { EmailAccount, Jurisdiction, Meta, Profile } from '@/lib/types';
@@ -82,6 +82,11 @@ export default function ProfilesPage() {
   const [formError, setFormError] = React.useState('');
   const [deleting, setDeleting] = React.useState<Profile | null>(null);
   const [deleteBusy, setDeleteBusy] = React.useState(false);
+  const [importOpen, setImportOpen] = React.useState(false);
+  const [importFile, setImportFile] = React.useState<File | null>(null);
+  const [importAccount, setImportAccount] = React.useState('');
+  const [importBusy, setImportBusy] = React.useState(false);
+  const [importError, setImportError] = React.useState('');
 
   const load = React.useCallback(async () => {
     setError('');
@@ -199,6 +204,47 @@ export default function ProfilesPage() {
     }
   }
 
+  function openImport() {
+    setImportFile(null);
+    setImportAccount('');
+    setImportError('');
+    setImportOpen(true);
+  }
+
+  async function importState(event?: React.FormEvent) {
+    event?.preventDefault();
+    setImportError('');
+    if (!importFile) {
+      setImportError('Choose a state.json file exported from the Python engine.');
+      return;
+    }
+    let state: unknown;
+    try {
+      state = JSON.parse(await importFile.text());
+    } catch {
+      setImportError('That file is not valid JSON.');
+      return;
+    }
+    setImportBusy(true);
+    try {
+      const result = await api<{ profile: Profile; imported: { requests: number; brokers: number }; rewritten: number }>('/api/profiles/import', {
+        method: 'POST',
+        body: JSON.stringify({ state, email_account_id: importAccount ? Number(importAccount) : null }),
+      });
+      toast({
+        title: 'Existing state imported',
+        description: `${result.imported.requests} request(s) and ${result.imported.brokers} broker(s) brought into ${result.profile.name}.`,
+        variant: 'success',
+      });
+      setImportOpen(false);
+      await load();
+    } catch (problem) {
+      setImportError(errorMessage(problem));
+    } finally {
+      setImportBusy(false);
+    }
+  }
+
   const selected = jurisdictions.find((item) => item.key === form.jurisdiction);
   const connectedAccounts = accounts.filter((account) => account.status === 'connected');
 
@@ -209,10 +255,16 @@ export default function ProfilesPage() {
         title="Profiles"
         description="Each profile is an isolated identity: its own details, request history and engine folder. Use one profile per person."
         actions={
-          <Button onClick={openCreate}>
-            <Plus />
-            Add profile
-          </Button>
+          <>
+            <Button variant="outline" onClick={openImport}>
+              <Upload />
+              Import state
+            </Button>
+            <Button onClick={openCreate}>
+              <Plus />
+              Add profile
+            </Button>
+          </>
         }
       />
 
@@ -533,6 +585,55 @@ export default function ProfilesPage() {
           <span className="font-medium text-foreground">{deleting?.name}</span> will disappear from every campaign and request list. This cannot be undone.
           Audited deletions of sent requests are kept only as a history entry with no personal details.
         </p>
+      </Dialog>
+
+      <Dialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        title="Import an existing engine state"
+        description="Bring a state.json from the Python engine into a new isolated profile. Credentials and mail settings are never imported."
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setImportOpen(false)} disabled={importBusy}>
+              Cancel
+            </Button>
+            <Button onClick={() => void importState()} disabled={importBusy}>
+              <Upload />
+              {importBusy ? 'Importing…' : 'Import state'}
+            </Button>
+          </>
+        }
+      >
+        <form className="space-y-4" onSubmit={importState}>
+          {importError ? (
+            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+              {importError}
+            </div>
+          ) : null}
+          <Field label="state.json" htmlFor="import-state-file" hint="Exported from the Python engine (FDB_HOME/state.json). Maximum 5 MB.">
+            <input
+              id="import-state-file"
+              type="file"
+              accept=".json,application/json"
+              onChange={(event) => setImportFile(event.target.files?.[0] || null)}
+              className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-foreground"
+            />
+          </Field>
+          <Field label="Assign a mailbox" htmlFor="import-account" hint="Optional. The imported profile keeps its request history; choose which connected account sends new mail.">
+            <Select id="import-account" value={importAccount} onChange={(event) => setImportAccount(event.target.value)}>
+              <option value="">Not assigned</option>
+              {connectedAccounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.email_address}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Existing requests, broker notes, queued mail and history are copied into the profile’s own engine folder. OAuth tokens, mail passwords and the old engine folder path are not imported.
+          </p>
+        </form>
       </Dialog>
     </div>
   );

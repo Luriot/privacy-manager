@@ -207,3 +207,110 @@ def send_followups(db: Session, user: User, profile: Profile) -> dict:
     if error is not None:
         raise _bad(str(error))
     return {'sent': [{'ref': ref, 'label': label} for ref, label in sent_pairs], 'engine_done': done}
+
+
+def form_problem_action(db: Session, user: User, profile: Profile, ref: str, reason: str) -> dict:
+    reason = str(reason or '').strip().lower()
+    if reason not in ('broken', 'details', 'retry'):
+        raise _bad('Choose broken, details or retry.')
+    try:
+        result = engine_adapter.form_problem(profile, ref, reason)
+    except engine_adapter.EngineUserError as exc:
+        raise _bad(str(exc)) from None
+    sync_items_for_profile(db, user, profile)
+    audit.record(db, user.id, 'request.form_problem', profile_id=profile.id, entity_type='request', entity_id=ref,
+                 summary=f"Form problem ({reason}) recorded for {result.get('broker', 'the broker')}.")
+    db.commit()
+    return result
+
+
+def form_demands_id_action(db: Session, user: User, profile: Profile, ref: str) -> dict:
+    try:
+        result = engine_adapter.form_demands_id(profile, ref)
+    except engine_adapter.EngineUserError as exc:
+        raise _bad(str(exc)) from None
+    sync_items_for_profile(db, user, profile)
+    audit.record(db, user.id, 'request.id_wall', profile_id=profile.id, entity_type='request', entity_id=ref,
+                 summary=f"ID demand declined for {result.get('broker', 'the broker')}; the request continues without an ID.")
+    db.commit()
+    return result
+
+
+def check_form_action(db: Session, user: User, profile: Profile, ref: str, url: str = '') -> dict:
+    url = str(url or '').strip()
+    if len(url) > 2048:
+        raise _bad('The form URL is too long.')
+    try:
+        result = engine_adapter.check_form(profile, ref, url)
+    except engine_adapter.EngineUserError as exc:
+        raise _bad(str(exc)) from None
+    sync_items_for_profile(db, user, profile)
+    needs = ', '.join(result.get('needs') or []) or 'no required fields identified'
+    audit.record(db, user.id, 'request.form_checked', profile_id=profile.id, entity_type='request', entity_id=ref,
+                 summary=f"Form page checked for {result.get('broker', 'the broker')}: {needs}.")
+    db.commit()
+    return result
+
+
+def send_draft(db: Session, user: User, profile: Profile, ref: str) -> dict:
+    account = profile.email_account
+    if not account or account.status != 'connected':
+        raise _bad('Assign a connected email account to this profile before sending.')
+    try:
+        before = next((row for row in engine_adapter.list_requests(profile, account) if row['ref'] == ref), None)
+    except engine_adapter.EngineUserError as exc:
+        raise _bad(str(exc)) from None
+    if not before:
+        raise _bad('Request not found.', status.HTTP_404_NOT_FOUND)
+    if before['channel'] != 'email' or before['raw_state'] != 'draft' or before['sent_at']:
+        raise _bad('Only an unsent email request can be sent here.')
+    try:
+        access, password = mail_accounts.send_credentials(db, account)
+    except mail_accounts.MailError as exc:
+        raise _bad(str(exc)) from None
+    error = None
+    try:
+        engine_adapter.send_first_requests(profile, account, [ref], access_token=access, smtp_password=password)
+    except engine_adapter.EngineUserError as exc:
+        error = exc
+    sync_items_for_profile(db, user, profile)
+    try:
+        after = next((row for row in engine_adapter.list_requests(profile, account) if row['ref'] == ref), None)
+    except engine_adapter.EngineUserError:
+        after = None
+    if after and after.get('sent_at'):
+        exists = (
+            db.query(EmailMessage)
+            .filter(
+                EmailMessage.user_id == user.id,
+                EmailMessage.request_ref == ref,
+                EmailMessage.direction == 'outbound',
+                EmailMessage.source == 'request',
+            )
+            .first()
+        )
+        if not exists:
+            db.add(EmailMessage(
+                user_id=user.id,
+                profile_id=profile.id,
+                account_id=account.id,
+                request_ref=ref,
+                broker_key=before['broker_key'],
+                broker_name=before['broker_name'],
+                direction='outbound',
+                source='request',
+                message_id=f'outbound:{ref}:{int(utcnow().timestamp())}',
+                sender=account.email_address,
+                recipients=[before['broker_email']] if before.get('broker_email') else [],
+                subject=before.get('subject', ''),
+                body_text=before.get('body', ''),
+                received_at=utcnow(),
+                classification='sent',
+                engine_action=f'Sent from {account.email_address} to the broker.',
+            ))
+        audit.record(db, user.id, 'email.sent', profile_id=profile.id, entity_type='request', entity_id=ref,
+                     summary=f"Email sent for {before['broker_name']}. A sent email is not a removal.")
+    db.commit()
+    if error is not None:
+        raise _bad(str(error))
+    return {'ref': ref, 'sent': bool(after and after.get('sent_at')), 'request': after}

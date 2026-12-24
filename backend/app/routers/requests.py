@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..deps import get_current_user, owned_profile, require_csrf
 from ..models import User
-from ..schemas import ManualReply, VerificationCreate
+from ..schemas import FormCheckPayload, FormProblemPayload, ManualReply, VerificationCreate
 from ..services import inbox as inbox_service
 from ..services import requests as request_service
 
@@ -49,3 +49,26 @@ def send_followups(profile_id: int, user: User = Depends(require_csrf), db: Sess
     profile = owned_profile(db, user, profile_id)
     return request_service.send_followups(db, user, profile)
 
+
+@router.post('/requests/{ref}/form-problem')
+def form_problem(profile_id: int, ref: str, payload: FormProblemPayload, user: User = Depends(require_csrf), db: Session = Depends(get_db)) -> dict:
+    profile = owned_profile(db, user, profile_id)
+    return request_service.form_problem_action(db, user, profile, ref, payload.reason)
+
+
+@router.post('/requests/{ref}/id-wall')
+def id_wall(profile_id: int, ref: str, user: User = Depends(require_csrf), db: Session = Depends(get_db)) -> dict:
+    profile = owned_profile(db, user, profile_id)
+    return request_service.form_demands_id_action(db, user, profile, ref)
+
+
+@router.post('/requests/{ref}/check-form')
+def check_form(profile_id: int, ref: str, payload: FormCheckPayload, user: User = Depends(require_csrf), db: Session = Depends(get_db)) -> dict:
+    profile = owned_profile(db, user, profile_id)
+    return request_service.check_form_action(db, user, profile, ref, payload.url)
+
+
+@router.post('/requests/{ref}/send')
+def send_request(profile_id: int, ref: str, user: User = Depends(require_csrf), db: Session = Depends(get_db)) -> dict:
+    profile = owned_profile(db, user, profile_id)
+    return request_service.send_draft(db, user, profile, ref)

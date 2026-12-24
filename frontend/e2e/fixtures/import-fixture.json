@@ -1,0 +1,80 @@
+{
+  "profile": {
+    "name": "Imported Example",
+    "email": "imported@example.com",
+    "city": "Sampleville",
+    "region": "CA",
+    "country": "USA",
+    "place": "california"
+  },
+  "brokers": {
+    "ca-1247": {
+      "email": "",
+      "name": "Accurate Append Inc.",
+      "rights_url": "https://clients.accurateappend.com/public/optout/capture",
+      "source": "california registry",
+      "website": "www.accurateappend.com"
+    },
+    "more-alumni-us": {
+      "name": "Alumni US",
+      "email": "",
+      "website": "https://alumnius.net",
+      "rights_url": "https://alumnius.net/opt-out",
+      "source": "reported, with evidence",
+      "only": [
+        "california",
+        "colorado",
+        "connecticut",
+        "delaware",
+        "indiana",
+        "iowa",
+        "kentucky",
+        "maryland",
+        "minnesota",
+        "montana",
+        "nebraska",
+        "new_hampshire",
+        "new_jersey",
+        "oregon",
+        "rhode_island",
+        "tennessee",
+        "texas",
+        "us_other",
+        "utah",
+        "virginia"
+      ]
+    }
+  },
+  "requests": {
+    "req-fc010103": {
+      "ref": "req-fc010103",
+      "broker": "ca-1247",
+      "law": "ccpa",
+      "state": "draft",
+      "subject": "California Consumer Privacy Act deletion and opt-out request [req-fc010103]",
+      "body": "Under the California Consumer Privacy Act, Cal. Civ. Code section 1798.105, I request that you delete all personal information you hold about me and direct your service providers and contractors to do the same. Under section 1798.120 I also direct you not to sell or share my personal information. Please confirm within the time the law allows, and state the categories of information deleted or the specific reason any part of this request is declined. Please locate only records matching me; do not affect people who share my name. Reference req-fc010103. Imported Example",
+      "sent_at": 0,
+      "due_at": 0,
+      "answers": [],
+      "via": "form",
+      "log": [
+        "2026-12-24  Form sheet written."
+      ]
+    },
+    "req-64f26ec7": {
+      "ref": "req-64f26ec7",
+      "broker": "more-alumni-us",
+      "law": "ccpa",
+      "state": "draft",
+      "subject": "California Consumer Privacy Act deletion and opt-out request [req-64f26ec7]",
+      "body": "Please remove my own matching record and stop sharing it. Reference req-64f26ec7.",
+      "sent_at": 0,
+      "due_at": 0,
+      "answers": [],
+      "via": "form",
+      "log": [
+        "2026-12-24  Form sheet written."
+      ]
+    }
+  }
+}

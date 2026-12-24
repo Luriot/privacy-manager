@@ -27,6 +27,7 @@ Only the frontend is published by default; the backend port is bound to localhos
 - Dashboard separating generated, sent, broker-confirmed and independently verified removals; a sent email is never shown as a deletion.
 - Isolated profiles, searchable broker catalog, batch campaigns with editable previews, duplicate prevention and form sheets.
 - Gmail/Microsoft OAuth and IMAP/SMTP accounts, inbox sync, deterministic reply classification, follow-ups and notifications.
+- Form problem / ID-demand / form-check tools, phone-carrier opt-ins, and import of an existing Python engine `state.json`.
 - Audit history, CSV/JSON export, full account export/deletion, dark/light responsive UI.
 
 See [docs/FEATURES.md](docs/FEATURES.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
@@ -56,6 +57,10 @@ cd frontend && npm install && npm run dev   # or NODE_ENV=production npm run bui
 # from the repository root:
 .venv/bin/python -m unittest               # original engine
 ```
+
+Browser E2E (starts an isolated SQLite backend and Next.js dev server): `cd frontend && npx playwright install chromium && npm run test:e2e`.
+Real-provider staging test (skipped unless `STAGING_*` credentials are set; see [docs/STAGING_TESTS.md](docs/STAGING_TESTS.md)):
+`cd backend && ../.venv/bin/pytest -q tests/staging -m staging`.
 
 Worker without Docker (needs Redis): `cd backend && ../.venv/bin/celery -A app.worker.celery_app worker -B --loglevel=INFO`,
 or run the jobs once with `../.venv/bin/python -m app.worker.run_once`.

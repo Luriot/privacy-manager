@@ -3,6 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import {
+  AlertTriangle,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -15,12 +16,13 @@ import {
   RefreshCw,
   Search,
   Send,
+  ShieldAlert,
   ShieldCheck,
   ShieldQuestion,
 } from 'lucide-react';
 import { api, errorMessage } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
-import type { Profile, QueuedMail, RequestRow, RequestsResponse } from '@/lib/types';
+import type { FormCheck, Profile, QueuedMail, RequestRow, RequestsResponse } from '@/lib/types';
 import { PageHeader } from '@/components/page-header';
 import { EmptyState, ErrorState } from '@/components/empty-state';
 import { ClassificationBadge, StatusBadge } from '@/components/status-badge';
@@ -43,21 +45,36 @@ const FILTERS: { key: string; label: string; states: string[] | null }[] = [
   { key: 'failed', label: 'Failed', states: ['failed'] },
 ];
 
+interface FormActionResponse {
+  broker?: string;
+  meaning?: string;
+  answer?: { subject?: string; body?: string };
+}
+
 function RequestCard({
   row,
   onReply,
   onVerify,
   onUnverify,
+  onCheckForm,
+  onFormProblem,
+  onIdWall,
+  onSendDraft,
   busy,
 }: {
   row: RequestRow;
   onReply: (ref: string) => void;
   onVerify: (row: RequestRow) => void;
   onUnverify: (row: RequestRow) => void;
+  onCheckForm: (row: RequestRow) => void;
+  onFormProblem: (row: RequestRow) => void;
+  onIdWall: (row: RequestRow) => void;
+  onSendDraft: (row: RequestRow) => void;
   busy: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const verifiable = (row.status === 'accepted' || row.status === 'opt_out') && !row.verified;
+  const canSendDraft = row.channel === 'email' && row.raw_state === 'draft' && !row.sent_at;
   return (
     <li className="surface overflow-hidden">
       <div className="p-4">
@@ -135,6 +152,37 @@ function RequestCard({
               </a>
             ) : null}
           </div>
+          <div className="mb-3 flex flex-wrap items-center gap-1.5">
+            {canSendDraft ? (
+              <Button variant="outline" size="sm" onClick={() => onSendDraft(row)} disabled={busy}>
+                <Send />
+                Send request
+              </Button>
+            ) : null}
+            <Button variant="outline" size="sm" onClick={() => onCheckForm(row)} disabled={busy}>
+              <Search />
+              Check form
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => onFormProblem(row)} disabled={busy}>
+              <AlertTriangle />
+              Form problem
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => onIdWall(row)} disabled={busy}>
+              <ShieldAlert />
+              Form demands ID
+            </Button>
+          </div>
+          {row.form_check?.meaning ? (
+            <div className="mb-3 rounded-lg border border-border bg-card p-3 text-xs leading-relaxed">
+              <p className="eyebrow text-[10px]">Last form check</p>
+              <p className="mt-1 text-muted-foreground">{row.form_check.meaning}</p>
+              {(row.form_check.needs || []).length > 0 ? (
+                <p className="mt-1 text-muted-foreground">
+                  Required: {row.form_check.needs.join(', ')}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           {row.channel === 'form' && row.status === 'form_ready' ? (
             <p className="mb-3 rounded-lg border border-warning/30 bg-warning/5 p-3 text-xs leading-relaxed text-muted-foreground">
               This request is a form sheet. Open the broker’s own page, paste the text, submit it yourself, then mark it submitted from the campaign page.
@@ -192,6 +240,14 @@ export default function RequestsPage() {
   const [verifyRow, setVerifyRow] = React.useState<RequestRow | null>(null);
   const [verifyNote, setVerifyNote] = React.useState('');
   const [verifyError, setVerifyError] = React.useState('');
+  const [checkRow, setCheckRow] = React.useState<RequestRow | null>(null);
+  const [checkUrl, setCheckUrl] = React.useState('');
+  const [checkResult, setCheckResult] = React.useState<FormCheck | null>(null);
+  const [checkError, setCheckError] = React.useState('');
+  const [problemRow, setProblemRow] = React.useState<RequestRow | null>(null);
+  const [problemReason, setProblemReason] = React.useState('broken');
+  const [idRow, setIdRow] = React.useState<RequestRow | null>(null);
+  const [sendRow, setSendRow] = React.useState<RequestRow | null>(null);
 
   const loadProfiles = React.useCallback(async () => {
     try {
@@ -337,6 +393,93 @@ export default function RequestsPage() {
     setReplyAuto(false);
     setReplyError('');
     setReplyOpen(true);
+  }
+
+  function openCheckForm(row: RequestRow) {
+    setCheckRow(row);
+    setCheckUrl(row.form_check?.url || '');
+    setCheckResult(row.form_check || null);
+    setCheckError('');
+  }
+
+  async function runCheckForm() {
+    if (!checkRow) return;
+    setBusy(true);
+    setCheckError('');
+    try {
+      const result = await api<FormCheck>(`/api/profiles/${profileId}/requests/${checkRow.ref}/check-form`, {
+        method: 'POST',
+        body: JSON.stringify({ url: checkUrl.trim() }),
+      });
+      setCheckResult(result);
+      toast({ title: 'Form checked', description: result.meaning || 'The broker form page was read.', variant: 'success' });
+      await load(true);
+    } catch (problem) {
+      setCheckError(errorMessage(problem));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runFormProblem() {
+    if (!problemRow) return;
+    setBusy(true);
+    try {
+      const result = await api<FormActionResponse>(`/api/profiles/${profileId}/requests/${problemRow.ref}/form-problem`, {
+        method: 'POST',
+        body: JSON.stringify({ reason: problemReason }),
+      });
+      toast({
+        title: 'Form problem recorded',
+        description: result.meaning || result.answer?.subject || 'The engine updated this request.',
+        variant: 'success',
+      });
+      setProblemRow(null);
+      await load(true);
+    } catch (problem) {
+      toast({ title: 'Could not record the form problem', description: errorMessage(problem), variant: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runIdWall() {
+    if (!idRow) return;
+    setBusy(true);
+    try {
+      const result = await api<FormActionResponse>(`/api/profiles/${profileId}/requests/${idRow.ref}/id-wall`, { method: 'POST' });
+      toast({
+        title: 'ID demand declined',
+        description: result.meaning || 'The request continues without sending an identity document.',
+        variant: 'success',
+      });
+      setIdRow(null);
+      await load(true);
+    } catch (problem) {
+      toast({ title: 'Could not update this request', description: errorMessage(problem), variant: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendDraft() {
+    if (!sendRow) return;
+    setBusy(true);
+    try {
+      const result = await api<{ sent: boolean }>(`/api/profiles/${profileId}/requests/${sendRow.ref}/send`, { method: 'POST' });
+      toast({
+        title: result.sent ? 'Request sent' : 'Request checked',
+        description: result.sent ? 'The message left your mailbox. A sent email is not a removal.' : 'The engine did not report a send.',
+        variant: result.sent ? 'success' : 'error',
+      });
+      setSendRow(null);
+      await load(true);
+    } catch (problem) {
+      toast({ title: 'Could not send this request', description: errorMessage(problem), variant: 'error' });
+      await load(true);
+    } finally {
+      setBusy(false);
+    }
   }
 
   const queued = data?.queued_mail || [];
@@ -528,6 +671,13 @@ export default function RequestsPage() {
                     setVerifyError('');
                   }}
                   onUnverify={(item) => void unverify(item)}
+                  onCheckForm={openCheckForm}
+                  onFormProblem={(item) => {
+                    setProblemReason('broken');
+                    setProblemRow(item);
+                  }}
+                  onIdWall={(item) => setIdRow(item)}
+                  onSendDraft={(item) => setSendRow(item)}
                   busy={busy}
                 />
               ))}
@@ -648,6 +798,129 @@ export default function RequestsPage() {
             <Textarea id="verify-note" rows={3} value={verifyNote} onChange={(event) => setVerifyNote(event.target.value)} maxLength={1000} />
           </Field>
         </div>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(checkRow)}
+        onOpenChange={(value) => {
+          if (!value) setCheckRow(null);
+        }}
+        title={`Check form for ${checkRow?.broker_name || ''}`}
+        description="The engine reads the broker’s form page and records the fields it requires before you share details."
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setCheckRow(null)} disabled={busy}>
+              Close
+            </Button>
+            <Button onClick={() => void runCheckForm()} disabled={busy}>
+              <Search />
+              {busy ? 'Reading…' : 'Check form'}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          {checkError ? (
+            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+              {checkError}
+            </div>
+          ) : null}
+          <Field label="Form URL" htmlFor="check-url" hint="Optional. Leave empty to use the broker’s privacy/removal page known to the engine.">
+            <Input id="check-url" value={checkUrl} onChange={(event) => setCheckUrl(event.target.value)} placeholder="https://broker.example.com/privacy" />
+          </Field>
+          {checkResult ? (
+            <div className="rounded-lg border border-border bg-background/60 p-3 text-xs leading-relaxed">
+              <p className="font-medium text-foreground">{checkResult.meaning}</p>
+              {(checkResult.needs || []).length > 0 ? (
+                <p className="mt-2 text-muted-foreground">Required: {checkResult.needs.join(', ')}</p>
+              ) : null}
+              {(checkResult.may_need || []).length > 0 ? (
+                <p className="mt-1 text-muted-foreground">May ask for: {checkResult.may_need.join(', ')}</p>
+              ) : null}
+              {checkResult.requirements_verified ? <p className="mt-1 text-muted-foreground">Submission requirements were verified on the page.</p> : null}
+            </div>
+          ) : null}
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(problemRow)}
+        onOpenChange={(value) => {
+          if (!value) setProblemRow(null);
+        }}
+        title={`Form problem for ${problemRow?.broker_name || ''}`}
+        description="Use the engine’s form-problem flow when the broker’s form is broken, asks for extra details, or you want to resume a held request."
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setProblemRow(null)} disabled={busy}>
+              Cancel
+            </Button>
+            <Button onClick={() => void runFormProblem()} disabled={busy}>
+              <AlertTriangle />
+              {busy ? 'Recording…' : 'Record form problem'}
+            </Button>
+          </>
+        }
+      >
+        <Field label="What happened?" htmlFor="form-problem-reason">
+          <Select id="form-problem-reason" value={problemReason} onChange={(event) => setProblemReason(event.target.value)}>
+            <option value="broken">The form or verification link is broken</option>
+            <option value="details">They demand extra personal details</option>
+            <option value="retry">Resume a form that was on hold</option>
+          </Select>
+        </Field>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(idRow)}
+        onOpenChange={(value) => {
+          if (!value) setIdRow(null);
+        }}
+        title={`Form demands an ID for ${idRow?.broker_name || ''}`}
+        description="Declining to send an identity document does not end the request: the engine continues in writing."
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setIdRow(null)} disabled={busy}>
+              Cancel
+            </Button>
+            <Button onClick={() => void runIdWall()} disabled={busy}>
+              <ShieldAlert />
+              {busy ? 'Continuing…' : 'Decline ID and continue'}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          The engine will record that you do not send an identity document and will prepare the next step without one.
+        </p>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(sendRow)}
+        onOpenChange={(value) => {
+          if (!value) setSendRow(null);
+        }}
+        title={`Send request to ${sendRow?.broker_name || ''}?`}
+        description="This sends the prepared email from the profile’s assigned mailbox."
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setSendRow(null)} disabled={busy}>
+              Cancel
+            </Button>
+            <Button onClick={() => void sendDraft()} disabled={busy}>
+              <Send />
+              {busy ? 'Sending…' : 'Send request'}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          A sent email is not a removal. The broker’s response will appear in the inbox and request history.
+        </p>
       </Dialog>
     </div>
   );
