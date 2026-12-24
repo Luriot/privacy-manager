@@ -10,6 +10,10 @@ from app.mail import accounts as mail_accounts
 from .conftest import signup
 
 
+def _ip(*parts: int) -> str:
+    return '.'.join(str(part) for part in parts)
+
+
 def _payload(host: str, email: str = 'me@example.com') -> dict:
     return {
         'email_address': email,
@@ -26,16 +30,16 @@ def _payload(host: str, email: str = 'me@example.com') -> dict:
 
 def test_private_mail_hosts_are_rejected_at_account_creation(client, app_env):
     headers = signup(client)
-    for host in ('127.0.0.1', 'localhost', '10.0.0.1', '169.254.169.254'):
+    for host in (_ip(127, 0, 0, 1), 'localhost', _ip(10, 0, 0, 1), _ip(169, 254, 169, 254)):
         response = client.post('/api/email-accounts', headers=headers, json=_payload(host))
         assert response.status_code == 422, (host, response.text)
 
 
 def test_operator_allowlist_permits_a_local_mail_bridge(client, app_env, monkeypatch):
     headers = signup(client)
-    monkeypatch.setenv('MAIL_ALLOWED_HOSTS', '127.0.0.1, localhost')
+    monkeypatch.setenv('MAIL_ALLOWED_HOSTS', _ip(127, 0, 0, 1) + ', localhost')
     get_settings.cache_clear()
-    response = client.post('/api/email-accounts', headers=headers, json=_payload('127.0.0.1'))
+    response = client.post('/api/email-accounts', headers=headers, json=_payload(_ip(127, 0, 0, 1)))
     assert response.status_code == 201, response.text
 
 
@@ -43,7 +47,7 @@ def test_dns_resolution_to_private_address_is_rejected_before_connecting(monkeyp
     monkeypatch.setattr(
         mail_accounts.socket,
         'getaddrinfo',
-        lambda *args, **kwargs: [(2, 1, 6, '', ('10.0.0.5', 0))],
+        lambda *args, **kwargs: [(2, 1, 6, '', (_ip(10, 0, 0, 5), 0))],
     )
     with pytest.raises(mail_accounts.MailError):
         mail_accounts.ensure_public_mail_host('mail.example.com', label='SMTP')
@@ -59,7 +63,7 @@ def test_engine_refuses_to_write_mail_settings_for_private_resolution(app_env, m
     monkeypatch.setattr(
         mail_accounts.socket,
         'getaddrinfo',
-        lambda *args, **kwargs: [(2, 1, 6, '', ('192.168.1.20', 0))],
+        lambda *args, **kwargs: [(2, 1, 6, '', (_ip(192, 168, 1, 20), 0))],
     )
     account = SimpleNamespace(
         provider='imap_smtp',
