@@ -22,6 +22,7 @@ export function Dialog({
   size?: 'sm' | 'md' | 'lg' | 'xl';
 }) {
   const ref = React.useRef<HTMLDialogElement>(null);
+  const titleId = React.useId();
 
   React.useEffect(() => {
     const dialog = ref.current;
@@ -55,20 +56,20 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      aria-labelledby="dialog-title"
+      aria-labelledby={titleId}
       onClose={() => onOpenChange(false)}
       onClick={(event) => {
         if (event.target === ref.current) onOpenChange(false);
       }}
       className={cn(
-        'm-auto max-h-[88vh] overflow-hidden rounded-2xl border border-border bg-card p-0 text-card-foreground shadow-soft backdrop:bg-transparent',
+        'm-auto max-h-[88vh] overflow-hidden rounded-sm border-2 border-foreground/20 bg-card p-0 text-card-foreground shadow-hard backdrop:bg-transparent',
         widths[size],
       )}
     >
       <div className="flex max-h-[88vh] flex-col">
-        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-border border-t-4 border-t-accent px-5 py-4">
           <div className="min-w-0">
-            <h2 id="dialog-title" className="font-serif text-xl font-medium leading-tight tracking-tight">
+            <h2 id={titleId} className="font-serif text-[24px] font-medium leading-tight tracking-[-0.01em]">
               {title}
             </h2>
             {description ? <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p> : null}
@@ -76,7 +77,7 @@ export function Dialog({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="-mr-1 -mt-1 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="-mr-1 -mt-1 rounded-sm p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Close dialog"
           >
             <X className="size-4" />

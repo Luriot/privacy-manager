@@ -224,13 +224,13 @@ export default function NewCampaignPage() {
       {!profiles ? (
         <Skeleton className="h-72" />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[1.65fr_1fr]">
-          <div className="space-y-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.65fr_1fr]">
+          <div className="min-w-0 space-y-4">
             <Card>
               <CardContent className="space-y-4 p-5">
                 <div>
                   <p className="eyebrow mb-1 text-[10px]">Step 1</p>
-                  <h2 className="text-[15px] font-semibold tracking-tight">Who is sending?</h2>
+                  <h2 className="font-serif text-[23px] font-medium leading-none tracking-[-0.01em]">Who is sending?</h2>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
@@ -295,12 +295,12 @@ export default function NewCampaignPage() {
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <p className="eyebrow mb-1 text-[10px]">Step 2</p>
-                    <h2 className="text-[15px] font-semibold tracking-tight">Choose brokers</h2>
+                    <h2 className="font-serif text-[23px] font-medium leading-none tracking-[-0.01em]">Choose brokers</h2>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Select individual brokers or several at once. Eligible-only hides companies the engine will not write to for this profile.
                     </p>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] text-muted-foreground">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-control bg-background px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground">
                     <input
                       type="checkbox"
                       checked={eligibleOnly}
@@ -346,13 +346,13 @@ export default function NewCampaignPage() {
                           <label
                             className={cn(
                               'flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 transition-colors',
-                              checked ? 'border-primary/40 bg-primary/5' : 'border-border bg-background/40 hover:bg-secondary/30',
+                              checked ? 'border-primary bg-primary/5' : 'border-control bg-background/40 hover:bg-secondary/30',
                             )}
                           >
                             <span
                               className={cn(
                                 'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border',
-                                checked ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card',
+                                checked ? 'border-primary bg-primary text-primary-foreground' : 'border-control bg-card',
                               )}
                               aria-hidden="true"
                             >
@@ -386,7 +386,7 @@ export default function NewCampaignPage() {
             </Card>
           </div>
 
-          <div className="lg:sticky lg:top-20 lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-20 lg:self-start">
             <Card>
               <CardContent className="space-y-4 p-5">
                 <div>

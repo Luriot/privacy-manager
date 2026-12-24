@@ -371,7 +371,7 @@ export default function ProfilesPage() {
         </div>
       ) : null}
 
-      <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-border bg-card/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+      <div className="mt-6 flex items-start gap-2.5 rounded-sm border border-border border-l-2 border-l-accent bg-card/50 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         <ShieldAlert className="mt-0.5 size-4 shrink-0 text-primary" />
         <p>
           Profiles never share draft letters, broker status or reply history. Only the fields below are ever included in a request — no street address,
@@ -398,7 +398,7 @@ export default function ProfilesPage() {
       >
         <form id="profile-form" onSubmit={save} className="space-y-5">
           {formError ? (
-            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+            <div role="alert" className="rounded-sm border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
               {formError}
             </div>
           ) : null}
@@ -483,7 +483,7 @@ export default function ProfilesPage() {
               <Input id="profile-phones" value={form.phone_numbers} onChange={(event) => update('phone_numbers', event.target.value)} placeholder="+1 555 0100" />
             </Field>
             <div className="flex flex-col justify-end gap-1.5">
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background/60 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-sm border border-border bg-background/60 px-3 py-2.5">
                 <div>
                   <p className="text-[13px] font-medium">Reply-only email</p>
                   <p className="text-[11px] leading-relaxed text-muted-foreground">The sending address is new; letters give brokers only the other address(es).</p>
@@ -607,7 +607,7 @@ export default function ProfilesPage() {
       >
         <form className="space-y-4" onSubmit={importState}>
           {importError ? (
-            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+            <div role="alert" className="rounded-sm border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
               {importError}
             </div>
           ) : null}

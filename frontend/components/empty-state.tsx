@@ -15,8 +15,8 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={`flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 px-6 py-12 text-center ${className}`}>
-      <div className="mb-4 flex size-11 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground">
+    <div className={`flex flex-col items-center justify-center rounded-sm border border-dashed border-border bg-card/50 px-6 py-12 text-center ${className}`}>
+      <div className="mb-4 flex size-11 items-center justify-center rounded-sm border border-foreground/20 bg-background text-accent">
         <Icon className="size-5" />
       </div>
       <h3 className="font-serif text-xl font-medium tracking-tight">{title}</h3>
@@ -28,7 +28,7 @@ export function EmptyState({
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+    <div role="alert" className="rounded-sm border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span>{message}</span>
         {onRetry ? (

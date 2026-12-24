@@ -57,7 +57,7 @@ function ItemCard({
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
         <button type="button" onClick={() => setOpen((value) => !value)} className="min-w-0 flex-1 text-left" aria-expanded={open}>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[14.5px] font-semibold tracking-tight">{item.broker_name}</p>
+            <p className="font-serif text-[23px] font-medium leading-none tracking-[-0.01em]">{item.broker_name}</p>
             <StatusBadge status={item.state} />
             <Badge variant="outline" className="text-[10px]">
               {item.channel === 'form' ? 'Form sheet' : 'Email'}

@@ -43,27 +43,46 @@ const config: Config = {
           DEFAULT: 'hsl(var(--warning))',
           foreground: 'hsl(var(--warning-foreground))',
         },
+        info: {
+          DEFAULT: 'hsl(var(--info))',
+          foreground: 'hsl(var(--info-foreground))',
+        },
+        control: 'hsl(var(--control))',
+        rail: {
+          DEFAULT: 'hsl(var(--rail))',
+          foreground: 'hsl(var(--rail-foreground))',
+          muted: 'hsl(var(--rail-muted))',
+          accent: 'hsl(var(--rail-accent))',
+        },
       },
       fontFamily: {
-        sans: ['"Inter Variable"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        serif: ['"Newsreader Variable"', 'Newsreader', 'ui-serif', 'Georgia', 'serif'],
+        sans: ['"Archivo Variable"', 'Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        serif: ['"Bodoni Moda Variable"', '"Bodoni Moda"', 'ui-serif', 'Georgia', 'serif'],
         mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
-        lg: '0.75rem',
-        xl: '1rem',
+        sm: '2px',
+        lg: '4px',
+        xl: '6px',
+        '2xl': '8px',
       },
       boxShadow: {
-        soft: '0 1px 2px rgba(20, 24, 20, 0.04), 0 8px 24px -16px rgba(20, 24, 20, 0.18)',
+        soft: 'var(--shadow-soft)',
+        hard: 'var(--shadow-hard)',
       },
       keyframes: {
         'fade-in': {
           from: { opacity: '0', transform: 'translateY(4px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
+        rise: {
+          from: { opacity: '0', transform: 'translateY(7px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
       },
       animation: {
         'fade-in': 'fade-in 180ms ease-out',
+        rise: 'rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both',
       },
     },
   },

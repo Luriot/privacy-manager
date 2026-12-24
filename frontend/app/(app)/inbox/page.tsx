@@ -262,7 +262,7 @@ export default function InboxPage() {
           </Select>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-[11px] text-muted-foreground">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-control bg-background px-3 py-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground">
             <input
               type="checkbox"
               checked={attention}

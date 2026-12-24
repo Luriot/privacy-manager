@@ -85,7 +85,7 @@ export default function NotificationsPage() {
                 <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      {!item.read_at ? <span className="size-2 rounded-full bg-primary" aria-label="Unread" /> : null}
+                      {!item.read_at ? <span className="size-2 bg-accent" aria-label="Unread" /> : null}
                       <p className="text-sm font-semibold">{item.title}</p>
                       <Badge variant="outline" className="text-[10px]">
                         {item.kind}

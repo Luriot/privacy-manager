@@ -3,51 +3,70 @@
 @tailwind utilities;
 
 :root {
-  --background: 45 24% 97%;
-  --foreground: 150 10% 9%;
-  --card: 0 0% 100%;
-  --card-foreground: 150 10% 9%;
-  --secondary: 45 18% 92%;
-  --secondary-foreground: 150 10% 14%;
-  --muted: 45 16% 93%;
-  --muted-foreground: 150 6% 38%;
-  --accent: 154 28% 92%;
-  --accent-foreground: 155 40% 18%;
-  --border: 45 14% 86%;
-  --input: 45 12% 82%;
-  --primary: 155 42% 25%;
-  --primary-foreground: 45 30% 97%;
-  --destructive: 4 62% 46%;
-  --destructive-foreground: 0 0% 100%;
-  --success: 152 40% 32%;
-  --success-foreground: 0 0% 100%;
-  --warning: 32 76% 38%;
-  --warning-foreground: 0 0% 100%;
-  --ring: 155 42% 25%;
+  /* Redaction Desk: ink, archival paper and a vermilion stamp */
+  --background: 44 30% 94%;
+  --foreground: 35 10% 9%;
+  --card: 45 37% 97%;
+  --card-foreground: 35 10% 9%;
+  --secondary: 43 24% 88%;
+  --secondary-foreground: 35 10% 12%;
+  --muted: 43 22% 90%;
+  --muted-foreground: 35 8% 36%;
+  --accent: 6 58% 43%;
+  --accent-foreground: 44 35% 96%;
+  --border: 40 18% 80%;
+  --input: 40 16% 72%;
+  --control: 35 12% 46%;
+  --primary: 35 10% 9%;
+  --primary-foreground: 44 35% 96%;
+  --destructive: 2 68% 42%;
+  --destructive-foreground: 44 35% 96%;
+  --success: 155 45% 27%;
+  --success-foreground: 44 35% 96%;
+  --warning: 32 80% 32%;
+  --warning-foreground: 44 35% 96%;
+  --info: 217 48% 36%;
+  --info-foreground: 44 35% 96%;
+  --ring: 6 58% 43%;
+  --rail: 35 12% 8%;
+  --rail-foreground: 43 32% 92%;
+  --rail-muted: 38 12% 62%;
+  --rail-accent: 8 78% 62%;
+  --shadow-soft: 3px 3px 0 hsl(var(--foreground) / 0.08);
+  --shadow-hard: 5px 5px 0 hsl(var(--foreground) / 0.14);
 }
 
 .dark {
-  --background: 150 7% 6%;
-  --foreground: 80 10% 92%;
-  --card: 150 6% 9%;
-  --card-foreground: 80 10% 92%;
-  --secondary: 150 5% 14%;
-  --secondary-foreground: 80 10% 90%;
-  --muted: 150 5% 13%;
-  --muted-foreground: 130 5% 62%;
-  --accent: 152 12% 15%;
-  --accent-foreground: 150 28% 84%;
-  --border: 150 5% 18%;
-  --input: 150 5% 22%;
-  --primary: 152 44% 63%;
-  --primary-foreground: 155 38% 8%;
-  --destructive: 4 66% 62%;
-  --destructive-foreground: 4 30% 8%;
-  --success: 150 42% 58%;
+  --background: 35 9% 6%;
+  --foreground: 43 25% 90%;
+  --card: 35 9% 9%;
+  --card-foreground: 43 25% 90%;
+  --secondary: 35 8% 15%;
+  --secondary-foreground: 43 25% 90%;
+  --muted: 35 8% 12%;
+  --muted-foreground: 38 10% 66%;
+  --accent: 8 80% 65%;
+  --accent-foreground: 35 20% 8%;
+  --border: 35 8% 22%;
+  --input: 35 8% 30%;
+  --control: 35 10% 46%;
+  --primary: 43 25% 90%;
+  --primary-foreground: 35 10% 8%;
+  --destructive: 4 70% 64%;
+  --destructive-foreground: 4 25% 8%;
+  --success: 150 40% 60%;
   --success-foreground: 150 30% 8%;
-  --warning: 38 82% 62%;
-  --warning-foreground: 34 40% 8%;
-  --ring: 152 44% 63%;
+  --warning: 38 78% 62%;
+  --warning-foreground: 34 30% 8%;
+  --info: 215 55% 72%;
+  --info-foreground: 215 30% 8%;
+  --ring: 8 80% 65%;
+  --rail: 35 12% 5%;
+  --rail-foreground: 43 32% 92%;
+  --rail-muted: 38 10% 55%;
+  --rail-accent: 8 80% 65%;
+  --shadow-soft: 3px 3px 0 hsl(0 0% 0% / 0.5);
+  --shadow-hard: 5px 5px 0 hsl(0 0% 0% / 0.65);
 }
 
 @layer base {
@@ -59,11 +78,11 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
     text-rendering: optimizeLegibility;
+    line-height: 1.55;
   }
   ::selection {
-    @apply bg-primary/20;
+    @apply bg-accent text-accent-foreground;
   }
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
@@ -78,32 +97,49 @@
 
 @layer components {
   .paper-grid {
-    background-image: radial-gradient(hsl(var(--border) / 0.65) 1px, transparent 1px);
-    background-size: 22px 22px;
+    background-image:
+      linear-gradient(hsl(var(--rail-foreground) / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--rail-foreground) / 0.08) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .ledger-field {
+    background-image:
+      linear-gradient(hsl(var(--foreground) / 0.035) 1px, transparent 1px),
+      radial-gradient(hsl(var(--foreground) / 0.045) 0.6px, transparent 0.6px);
+    background-size: 100% 32px, 7px 7px;
   }
   .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground;
+    @apply font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground;
   }
   .display-title {
-    @apply font-serif text-3xl font-medium leading-[1.05] tracking-[-0.015em] sm:text-4xl;
+    @apply font-serif text-[2.65rem] font-medium leading-[0.95] tracking-[-0.025em] sm:text-[3.4rem];
   }
   .mono-ref {
-    @apply font-mono text-[12px] tracking-tight;
+    @apply font-mono text-[11.5px] tracking-tight;
   }
   .surface {
-    @apply rounded-xl border border-border bg-card text-card-foreground shadow-soft;
+    @apply rounded-sm border border-border bg-card text-card-foreground shadow-soft;
   }
   .divider {
     @apply h-px w-full bg-border;
   }
   .link {
-    @apply font-medium text-primary underline decoration-primary/25 underline-offset-4 transition-colors hover:decoration-primary;
+    @apply font-medium text-accent underline decoration-accent/30 underline-offset-4 transition-colors hover:decoration-accent;
+  }
+  .redaction-bar {
+    @apply block bg-rail-foreground;
+  }
+  .fx-rise {
+    animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .fx-rise-late {
+    animation: rise 520ms 100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 }
 
 dialog::backdrop {
-  background: hsl(150 10% 5% / 0.5);
-  backdrop-filter: blur(3px);
+  background: hsl(var(--rail) / 0.72);
+  backdrop-filter: blur(2px);
 }
 
 ::-webkit-scrollbar {
@@ -112,9 +148,20 @@ dialog::backdrop {
 }
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--border));
-  border-radius: 999px;
+  border-radius: 0;
   border: 2px solid transparent;
   background-clip: content-box;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -122,6 +169,7 @@ dialog::backdrop {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

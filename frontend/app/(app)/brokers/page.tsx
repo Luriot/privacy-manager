@@ -49,7 +49,7 @@ function Capability({ active, children }: { active: boolean; children: React.Rea
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-medium',
-        active ? 'border-primary/25 bg-primary/10 text-primary' : 'border-border bg-background text-muted-foreground/50 line-through',
+        active ? 'border-primary/25 bg-primary/10 text-primary' : 'border-control bg-background text-muted-foreground/50 line-through',
       )}
     >
       {children}
@@ -377,8 +377,8 @@ export default function BrokersPage() {
               type="button"
               onClick={() => setMethod(method === item.key ? '' : item.key)}
               className={cn(
-                'rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors',
-                method === item.key ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background text-muted-foreground hover:text-foreground',
+                'rounded-sm border px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.05em] transition-colors',
+                method === item.key ? 'border-primary bg-primary text-primary-foreground' : 'border-control bg-background text-muted-foreground hover:text-foreground',
               )}
               aria-pressed={method === item.key}
             >
@@ -396,7 +396,7 @@ export default function BrokersPage() {
                   </option>
                 ))}
               </Select>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] text-muted-foreground">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-control bg-background px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={eligibleOnly}
@@ -449,7 +449,7 @@ export default function BrokersPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="truncate text-[14.5px] font-semibold tracking-tight">{broker.name}</p>
+                        <p className="truncate font-serif text-[22px] font-medium leading-none tracking-[-0.01em]">{broker.name}</p>
                         <Badge variant="outline" className="text-[10px]">
                           {broker.category_label}
                         </Badge>

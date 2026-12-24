@@ -81,7 +81,7 @@ function RequestCard({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[14.5px] font-semibold tracking-tight">{row.broker_name}</p>
+              <p className="font-serif text-[23px] font-medium leading-none tracking-[-0.01em]">{row.broker_name}</p>
               <StatusBadge status={row.status} />
               {row.verified ? (
                 <Badge variant="success" className="text-[10px]">
@@ -248,11 +248,14 @@ export default function RequestsPage() {
   const [problemReason, setProblemReason] = React.useState('broken');
   const [idRow, setIdRow] = React.useState<RequestRow | null>(null);
   const [sendRow, setSendRow] = React.useState<RequestRow | null>(null);
+  const defaultedProfile = React.useRef(false);
 
   const loadProfiles = React.useCallback(async () => {
     try {
       const rows = await api<Profile[]>('/api/profiles');
       setProfiles(rows);
+      if (defaultedProfile.current) return;
+      defaultedProfile.current = true;
       const fromUrl = new URLSearchParams(window.location.search).get('profile');
       const chosen = rows.find((row) => String(row.id) === fromUrl) || rows[0];
       if (chosen) setProfileId(String(chosen.id));
@@ -556,8 +559,8 @@ export default function RequestsPage() {
                     type="button"
                     onClick={() => setFilter(item.key)}
                     className={cn(
-                      'rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors',
-                      filter === item.key ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background text-muted-foreground hover:text-foreground',
+                      'rounded-sm border px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.05em] transition-colors',
+                      filter === item.key ? 'border-primary bg-primary text-primary-foreground' : 'border-control bg-background text-muted-foreground hover:text-foreground',
                     )}
                     aria-pressed={filter === item.key}
                   >
