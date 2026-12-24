@@ -3,70 +3,78 @@
 @tailwind utilities;
 
 :root {
-  /* Redaction Desk: ink, archival paper and a vermilion stamp */
-  --background: 44 30% 94%;
-  --foreground: 35 10% 9%;
-  --card: 45 37% 97%;
-  --card-foreground: 35 10% 9%;
-  --secondary: 43 24% 88%;
-  --secondary-foreground: 35 10% 12%;
-  --muted: 43 22% 90%;
-  --muted-foreground: 35 8% 36%;
+  /* Warm neutral surfaces; the paper colour belongs to the case-file sheet only. */
+  --background: 42 16% 96%;
+  --foreground: 35 10% 10%;
+  --card: 45 25% 98%;
+  --card-foreground: 35 10% 10%;
+  --secondary: 42 14% 91%;
+  --secondary-foreground: 35 10% 14%;
+  --muted: 42 12% 93%;
+  --muted-foreground: 35 7% 38%;
   --accent: 6 58% 43%;
-  --accent-foreground: 44 35% 96%;
-  --border: 40 18% 80%;
-  --input: 40 16% 72%;
-  --control: 35 12% 46%;
-  --primary: 35 10% 9%;
-  --primary-foreground: 44 35% 96%;
+  --accent-foreground: 45 30% 97%;
+  --border: 40 10% 84%;
+  --input: 40 12% 70%;
+  --control: 35 10% 48%;
+  --primary: 35 10% 10%;
+  --primary-foreground: 45 30% 97%;
   --destructive: 2 68% 42%;
-  --destructive-foreground: 44 35% 96%;
+  --destructive-foreground: 45 30% 97%;
   --success: 155 45% 27%;
-  --success-foreground: 44 35% 96%;
+  --success-foreground: 45 30% 97%;
   --warning: 32 80% 32%;
-  --warning-foreground: 44 35% 96%;
+  --warning-foreground: 45 30% 97%;
   --info: 217 48% 36%;
-  --info-foreground: 44 35% 96%;
+  --info-foreground: 45 30% 97%;
   --ring: 6 58% 43%;
-  --rail: 35 12% 8%;
-  --rail-foreground: 43 32% 92%;
-  --rail-muted: 38 12% 62%;
-  --rail-accent: 8 78% 62%;
-  --shadow-soft: 3px 3px 0 hsl(var(--foreground) / 0.08);
-  --shadow-hard: 5px 5px 0 hsl(var(--foreground) / 0.14);
+  --rail: 35 10% 8%;
+  --rail-foreground: 43 22% 92%;
+  --rail-muted: 38 8% 62%;
+  --rail-accent: 8 70% 62%;
+  --paper: 43 32% 94%;
+  --paper-foreground: 35 14% 11%;
+  --paper-muted: 35 8% 38%;
+  --paper-border: 40 18% 80%;
+  --shadow-soft: 0 1px 2px hsl(var(--foreground) / 0.05);
+  --shadow-hard: 0 12px 32px hsl(var(--foreground) / 0.12);
 }
 
 .dark {
-  --background: 35 9% 6%;
-  --foreground: 43 25% 90%;
-  --card: 35 9% 9%;
-  --card-foreground: 43 25% 90%;
-  --secondary: 35 8% 15%;
-  --secondary-foreground: 43 25% 90%;
-  --muted: 35 8% 12%;
-  --muted-foreground: 38 10% 66%;
-  --accent: 8 80% 65%;
-  --accent-foreground: 35 20% 8%;
-  --border: 35 8% 22%;
-  --input: 35 8% 30%;
-  --control: 35 10% 46%;
-  --primary: 43 25% 90%;
-  --primary-foreground: 35 10% 8%;
-  --destructive: 4 70% 64%;
-  --destructive-foreground: 4 25% 8%;
-  --success: 150 40% 60%;
-  --success-foreground: 150 30% 8%;
-  --warning: 38 78% 62%;
-  --warning-foreground: 34 30% 8%;
-  --info: 215 55% 72%;
-  --info-foreground: 215 30% 8%;
-  --ring: 8 80% 65%;
-  --rail: 35 12% 5%;
-  --rail-foreground: 43 32% 92%;
-  --rail-muted: 38 10% 55%;
-  --rail-accent: 8 80% 65%;
-  --shadow-soft: 3px 3px 0 hsl(0 0% 0% / 0.5);
-  --shadow-hard: 5px 5px 0 hsl(0 0% 0% / 0.65);
+  --background: 35 6% 7%;
+  --foreground: 42 18% 90%;
+  --card: 35 6% 10%;
+  --card-foreground: 42 18% 90%;
+  --secondary: 35 6% 15%;
+  --secondary-foreground: 42 18% 90%;
+  --muted: 35 6% 12%;
+  --muted-foreground: 38 7% 65%;
+  --accent: 8 75% 64%;
+  --accent-foreground: 35 15% 8%;
+  --border: 35 6% 19%;
+  --input: 35 6% 28%;
+  --control: 35 8% 48%;
+  --primary: 42 18% 90%;
+  --primary-foreground: 35 8% 8%;
+  --destructive: 4 68% 66%;
+  --destructive-foreground: 4 20% 8%;
+  --success: 150 38% 62%;
+  --success-foreground: 150 25% 8%;
+  --warning: 38 74% 64%;
+  --warning-foreground: 34 25% 8%;
+  --info: 215 45% 72%;
+  --info-foreground: 215 25% 8%;
+  --ring: 8 75% 64%;
+  --rail: 35 8% 5%;
+  --rail-foreground: 43 22% 92%;
+  --rail-muted: 38 8% 58%;
+  --rail-accent: 8 72% 64%;
+  --paper: 43 30% 93%;
+  --paper-foreground: 35 14% 11%;
+  --paper-muted: 35 8% 37%;
+  --paper-border: 40 18% 78%;
+  --shadow-soft: 0 1px 2px hsl(0 0% 0% / 0.35);
+  --shadow-hard: 0 16px 40px hsl(0 0% 0% / 0.55);
 }
 
 @layer base {
@@ -79,7 +87,10 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     text-rendering: optimizeLegibility;
-    line-height: 1.55;
+    line-height: 1.5;
+  }
+  svg.lucide {
+    stroke-width: 1.5;
   }
   ::selection {
     @apply bg-accent text-accent-foreground;
@@ -96,49 +107,31 @@
 }
 
 @layer components {
-  .paper-grid {
-    background-image:
-      linear-gradient(hsl(var(--rail-foreground) / 0.08) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--rail-foreground) / 0.08) 1px, transparent 1px);
-    background-size: 44px 44px;
-  }
-  .ledger-field {
-    background-image:
-      linear-gradient(hsl(var(--foreground) / 0.035) 1px, transparent 1px),
-      radial-gradient(hsl(var(--foreground) / 0.045) 0.6px, transparent 0.6px);
-    background-size: 100% 32px, 7px 7px;
-  }
   .eyebrow {
-    @apply font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground;
+    @apply font-mono text-[12px] font-normal leading-4 text-muted-foreground;
   }
   .display-title {
-    @apply font-serif text-[2.65rem] font-medium leading-[0.95] tracking-[-0.025em] sm:text-[3.4rem];
+    @apply font-serif text-[2rem] font-medium leading-[1.1] sm:text-[2.25rem];
   }
   .mono-ref {
-    @apply font-mono text-[11.5px] tracking-tight;
+    @apply font-mono text-[12px] leading-4 tabular-nums;
   }
   .surface {
-    @apply rounded-sm border border-border bg-card text-card-foreground shadow-soft;
+    @apply rounded-xl border border-border bg-card text-card-foreground shadow-soft;
   }
   .divider {
     @apply h-px w-full bg-border;
   }
   .link {
-    @apply font-medium text-accent underline decoration-accent/30 underline-offset-4 transition-colors hover:decoration-accent;
-  }
-  .redaction-bar {
-    @apply block bg-rail-foreground;
+    @apply font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground;
   }
   .fx-rise {
-    animation: rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-  .fx-rise-late {
-    animation: rise 520ms 100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
 dialog::backdrop {
-  background: hsl(var(--rail) / 0.72);
+  background: hsl(var(--rail) / 0.65);
   backdrop-filter: blur(2px);
 }
 
@@ -148,7 +141,7 @@ dialog::backdrop {
 }
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--border));
-  border-radius: 0;
+  border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }

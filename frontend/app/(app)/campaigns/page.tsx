@@ -96,15 +96,15 @@ export default function CampaignsPage() {
                   <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Link href={`/campaigns/${campaign.id}`} className="truncate font-serif text-xl font-medium tracking-tight hover:text-primary">
+                        <Link href={`/campaigns/${campaign.id}`} className="truncate text-[16px] font-medium leading-5 hover:underline">
                           {campaign.name}
                         </Link>
                         <CampaignBadge status={campaign.status} />
                       </div>
-                      <p className="mt-1 text-sm text-muted-foreground">
+                      <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
                         {campaign.profile_name} · {campaign.email_address || 'No mailbox'} · created {formatDate(campaign.created_at)}
                       </p>
-                      <p className="mt-2 text-xs text-muted-foreground">{summary || 'No requests generated'}</p>
+                      <p className="mt-2 text-[12px] leading-4 text-muted-foreground">{summary || 'No requests generated'}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <Link href={`/campaigns/${campaign.id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>

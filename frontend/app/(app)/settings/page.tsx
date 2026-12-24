@@ -203,7 +203,7 @@ export default function SettingsPage() {
             <CardContent>
               <form onSubmit={changePassword} className="space-y-4">
                 {passwordError ? (
-                  <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+                  <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
                     {passwordError}
                   </div>
                 ) : null}
@@ -331,7 +331,7 @@ export default function SettingsPage() {
       >
         <div className="space-y-4">
           {deleteError ? (
-            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
               {deleteError}
             </div>
           ) : null}

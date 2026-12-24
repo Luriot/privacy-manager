@@ -217,7 +217,7 @@ export default function NewCampaignPage() {
       </div>
       <PageHeader
         eyebrow="Campaigns · Preview"
-        title="Build a removal campaign."
+        title="Build a removal campaign"
         description="The engine writes a real legal request for each broker. You review the text here and send only after confirming on the next screen."
       />
 
@@ -229,8 +229,8 @@ export default function NewCampaignPage() {
             <Card>
               <CardContent className="space-y-4 p-5">
                 <div>
-                  <p className="eyebrow mb-1 text-[10px]">Step 1</p>
-                  <h2 className="font-serif text-[23px] font-medium leading-none tracking-[-0.01em]">Who is sending?</h2>
+                  <p className="eyebrow mb-1">Step 1</p>
+                  <h2 className="text-[16px] font-medium leading-6">Who is sending?</h2>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
@@ -245,7 +245,7 @@ export default function NewCampaignPage() {
                       ))}
                     </Select>
                     {profile ? (
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-[12px] leading-4 text-muted-foreground">
                         {profile.primary_email} · {profile.jurisdiction.replace(/_/g, ' ')}
                       </p>
                     ) : null}
@@ -263,7 +263,7 @@ export default function NewCampaignPage() {
                       ))}
                     </Select>
                     {connectedAccounts.length === 0 ? (
-                      <p className="text-[11px] text-warning">
+                      <p className="text-[12px] leading-4 text-warning">
                         No connected mailbox.{' '}
                         <Link href="/email" className="link">
                           Connect one first
@@ -271,7 +271,7 @@ export default function NewCampaignPage() {
                         .
                       </p>
                     ) : (
-                      <p className="text-[11px] text-muted-foreground">Letters are sent from this address. Replies are read from it too.</p>
+                      <p className="text-[12px] leading-4 text-muted-foreground">Letters are sent from this address. Replies are read from it too.</p>
                     )}
                   </div>
                 </div>
@@ -294,13 +294,13 @@ export default function NewCampaignPage() {
               <CardContent className="space-y-4 p-5">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <p className="eyebrow mb-1 text-[10px]">Step 2</p>
-                    <h2 className="font-serif text-[23px] font-medium leading-none tracking-[-0.01em]">Choose brokers</h2>
+                    <p className="eyebrow mb-1">Step 2</p>
+                    <h2 className="text-[16px] font-medium leading-6">Choose brokers</h2>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Select individual brokers or several at once. Eligible-only hides companies the engine will not write to for this profile.
                     </p>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-control bg-background px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground">
+                  <label className="inline-flex cursor-pointer items-center gap-2 px-1 text-[12px] text-muted-foreground">
                     <input
                       type="checkbox"
                       checked={eligibleOnly}
@@ -315,7 +315,7 @@ export default function NewCampaignPage() {
                   <Input
                     value={brokerQ}
                     onChange={(event) => setBrokerQ(event.target.value)}
-                    placeholder="Search brokers…"
+                    placeholder="Search brokers"
                     className="pl-9"
                     aria-label="Search brokers"
                   />
@@ -361,13 +361,13 @@ export default function NewCampaignPage() {
                             <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggle(broker)} />
                             <span className="min-w-0 flex-1">
                               <span className="flex flex-wrap items-center gap-2">
-                                <span className="truncate text-[13.5px] font-medium">{broker.name}</span>
-                                <Badge variant="outline" className="text-[10px]">
+                                <span className="truncate text-[14px] font-medium">{broker.name}</span>
+                                <Badge variant="outline">
                                   {broker.category_label}
                                 </Badge>
                                 {broker.status && broker.status !== 'not_contacted' ? <StatusBadge status={broker.status} /> : null}
                               </span>
-                              <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+                              <span className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[12px] leading-4 text-muted-foreground">
                                 {broker.email ? <span>{broker.email}</span> : <span>Form sheet only</span>}
                                 {broker.countries.length > 0 ? <span>{broker.countries.join(' · ')}</span> : null}
                               </span>
@@ -390,8 +390,8 @@ export default function NewCampaignPage() {
             <Card>
               <CardContent className="space-y-4 p-5">
                 <div>
-                  <p className="eyebrow mb-1 text-[10px]">Summary</p>
-                  <p className="font-serif text-[28px] font-medium leading-none">{selected.size}</p>
+                  <p className="eyebrow mb-1">Summary</p>
+                  <p className="text-[32px] font-medium leading-none tabular-nums">{selected.size}</p>
                   <p className="mt-1 text-xs text-muted-foreground">broker(s) selected</p>
                 </div>
                 <dl className="space-y-2 text-xs">
@@ -410,7 +410,7 @@ export default function NewCampaignPage() {
                 </dl>
                 {selected.size > 0 ? (
                   <div className="max-h-48 overflow-y-auto rounded-lg border border-border bg-background/50 p-2">
-                    <ul className="space-y-1 text-[11px] text-muted-foreground">
+                    <ul className="space-y-1 text-[12px] leading-4 text-muted-foreground">
                       {Array.from(selected.entries()).map(([key, label]) => (
                         <li key={key} className="flex items-center justify-between gap-2">
                           <span className="truncate">{label}</span>
@@ -458,7 +458,7 @@ export default function NewCampaignPage() {
                   {busy ? 'Generating…' : 'Generate preview'}
                   {!busy ? <ArrowRight /> : null}
                 </Button>
-                <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+                <p className="text-center text-[12px] leading-4 text-muted-foreground">
                   Generating creates drafts only. No email is sent until you confirm on the campaign page.
                 </p>
               </CardContent>

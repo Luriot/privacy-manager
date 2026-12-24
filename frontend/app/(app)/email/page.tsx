@@ -203,7 +203,7 @@ export default function EmailAccountsPage() {
       {notice ? (
         <div
           role="status"
-          className={`mb-4 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm ${
+          className={`mb-4 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-[13px] leading-5 ${
             notice.kind === 'ok' ? 'border-success/30 bg-success/5 text-foreground' : 'border-destructive/30 bg-destructive/5 text-destructive'
           }`}
         >
@@ -221,9 +221,9 @@ export default function EmailAccountsPage() {
                   <span className="flex size-8 items-center justify-center rounded-lg bg-secondary">
                     <Mail className="size-4" />
                   </span>
-                  <h2 className="font-serif text-xl font-medium tracking-tight">Gmail</h2>
+                  <h2 className="text-[16px] font-medium leading-5">Gmail</h2>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-[12px] leading-4 text-muted-foreground">
                   Google OAuth with Gmail send and read-only scopes. The engine only reads mail mentioning your requests.
                 </p>
               </div>
@@ -235,7 +235,7 @@ export default function EmailAccountsPage() {
                 {oauthBusy === 'gmail' ? 'Opening Google…' : 'Connect Gmail'}
               </Button>
               {!meta?.oauth.gmail_configured ? (
-                <span className="text-[11px] text-muted-foreground">Set GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET.</span>
+                <span className="text-[12px] text-muted-foreground">Set GMAIL_CLIENT_ID and GMAIL_CLIENT_SECRET.</span>
               ) : null}
             </div>
           </CardContent>
@@ -248,9 +248,9 @@ export default function EmailAccountsPage() {
                   <span className="flex size-8 items-center justify-center rounded-lg bg-secondary">
                     <Cloud className="size-4" />
                   </span>
-                  <h2 className="font-serif text-xl font-medium tracking-tight">Microsoft Outlook</h2>
+                  <h2 className="text-[16px] font-medium leading-5">Microsoft Outlook</h2>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-2 text-[12px] leading-4 text-muted-foreground">
                   Microsoft Graph with Mail.Send, Mail.Read, User.Read and offline_access.
                 </p>
               </div>
@@ -262,7 +262,7 @@ export default function EmailAccountsPage() {
                 {oauthBusy === 'graph' ? 'Opening Microsoft…' : 'Connect Outlook'}
               </Button>
               {!meta?.oauth.microsoft_configured ? (
-                <span className="text-[11px] text-muted-foreground">Set MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET.</span>
+                <span className="text-[12px] text-muted-foreground">Set MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET.</span>
               ) : null}
             </div>
           </CardContent>
@@ -306,7 +306,7 @@ export default function EmailAccountsPage() {
                           <span className="flex size-8 items-center justify-center rounded-lg bg-secondary">
                             <Icon className="size-4" />
                           </span>
-                          <p className="truncate text-[15px] font-semibold tracking-tight">{account.email_address}</p>
+                          <p className="truncate text-[16px] font-medium leading-5">{account.email_address}</p>
                           <Badge variant="outline">{PROVIDER_LABEL[account.provider] || account.provider}</Badge>
                           {account.status === 'connected' ? (
                             <Badge variant="success">Connected</Badge>
@@ -316,7 +316,7 @@ export default function EmailAccountsPage() {
                             <Badge variant="muted">{account.status}</Badge>
                           )}
                         </div>
-                        <dl className="mt-3 grid gap-x-6 gap-y-2 text-[11.5px] sm:grid-cols-2">
+                        <dl className="mt-3 grid gap-x-6 gap-y-2 text-[12px] leading-4 sm:grid-cols-2">
                           <div>
                             <dt className="text-muted-foreground">Last sync</dt>
                             <dd className="mt-0.5 font-medium">{account.last_sync_at ? formatDate(account.last_sync_at, true) : 'Never'}</dd>
@@ -344,7 +344,7 @@ export default function EmailAccountsPage() {
                           )}
                         </dl>
                         {account.last_error ? (
-                          <p className="mt-3 rounded-lg border border-destructive/25 bg-destructive/5 px-3 py-2 text-[11.5px] leading-relaxed text-destructive">
+                          <p className="mt-3 rounded-lg border border-destructive/25 bg-destructive/5 px-3 py-2 text-[12px] leading-4 text-destructive">
                             {account.last_error}
                           </p>
                         ) : null}
@@ -432,7 +432,7 @@ export default function EmailAccountsPage() {
       >
         <form id="imap-form" onSubmit={connectImap} className="space-y-4">
           {imapError ? (
-            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
               {imapError}
             </div>
           ) : null}

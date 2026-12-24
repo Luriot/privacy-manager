@@ -48,7 +48,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={item.id}
             role="status"
             className={cn(
-              'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-sm border border-foreground/20 bg-card p-3.5 text-card-foreground shadow-hard animate-fade-in',
+              'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-hard animate-fade-in',
               item.variant === 'error' && 'border-destructive/40',
               item.variant === 'success' && 'border-success/40',
             )}

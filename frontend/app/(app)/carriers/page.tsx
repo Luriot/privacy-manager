@@ -143,9 +143,9 @@ export default function CarriersPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-serif text-[23px] font-medium leading-none tracking-[-0.01em]">{carrier.name}</p>
+                        <p className="text-[16px] font-medium leading-5">{carrier.name}</p>
                         {carrier.yours ? (
-                          <Badge variant="success" className="text-[10px]">
+                          <Badge variant="success">
                             <CheckCircle2 className="size-3" />
                             Yours
                           </Badge>
@@ -192,7 +192,7 @@ export default function CarriersPage() {
                   </div>
                   {carrier.steps.length > 0 ? (
                     <details className="mt-3">
-                      <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground hover:text-foreground">Steps only you can do in your account</summary>
+                      <summary className="cursor-pointer text-[12px] leading-4 text-muted-foreground hover:text-foreground">Steps only you can do in your account</summary>
                       <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-muted-foreground">
                         {carrier.steps.map((step, index) => (
                           <li key={index}>
@@ -208,8 +208,8 @@ export default function CarriersPage() {
           ) : null}
 
           {listing && listing.not_on_the_list_yet.length > 0 ? (
-            <div className="mt-5 rounded-sm border border-border border-l-2 border-l-accent bg-card p-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">Phone companies not on the list yet</p>
+            <div className="mt-5 rounded-xl border border-border bg-card p-4">
+              <p className="text-[12px] font-medium leading-4 text-muted-foreground">Phone companies not on the list yet</p>
               <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
                 {listing.not_on_the_list_yet.map((item) => <li key={item.name}>{item.name} — {item.why}</li>)}
               </ul>

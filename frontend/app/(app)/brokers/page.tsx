@@ -48,7 +48,7 @@ function Capability({ active, children }: { active: boolean; children: React.Rea
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-medium',
+        'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium',
         active ? 'border-primary/25 bg-primary/10 text-primary' : 'border-control bg-background text-muted-foreground/50 line-through',
       )}
     >
@@ -102,7 +102,7 @@ function BrokerDetail({
 
         {profile ? (
           <div className="rounded-xl border border-border bg-background/60 p-4">
-            <p className="eyebrow mb-2 text-[10px]">For {profile.name}</p>
+            <p className="eyebrow mb-2">For {profile.name}</p>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               {broker.status && broker.status !== 'not_contacted' ? <StatusBadge status={broker.status} /> : <Badge variant="muted">Not contacted yet</Badge>}
               {broker.eligible ? (
@@ -127,7 +127,7 @@ function BrokerDetail({
 
         <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="eyebrow text-[10px]">Privacy email</dt>
+            <dt className="eyebrow">Privacy email</dt>
             <dd className="mt-1 break-all">
               {broker.email ? (
                 <a className="link" href={`mailto:${broker.email}`} rel="noreferrer">
@@ -139,7 +139,7 @@ function BrokerDetail({
             </dd>
           </div>
           <div>
-            <dt className="eyebrow text-[10px]">Website</dt>
+            <dt className="eyebrow">Website</dt>
             <dd className="mt-1 truncate">
               {broker.website ? (
                 <a className="link inline-flex items-center gap-1" href={broker.website} target="_blank" rel="noreferrer noopener">
@@ -152,7 +152,7 @@ function BrokerDetail({
             </dd>
           </div>
           <div>
-            <dt className="eyebrow text-[10px]">Removal page / form</dt>
+            <dt className="eyebrow">Removal page / form</dt>
             <dd className="mt-1">
               {broker.rights_url ? (
                 <a className="link inline-flex items-center gap-1 break-all" href={broker.rights_url} target="_blank" rel="noreferrer noopener">
@@ -165,7 +165,7 @@ function BrokerDetail({
             </dd>
           </div>
           <div>
-            <dt className="eyebrow text-[10px]">Evidence</dt>
+            <dt className="eyebrow">Evidence</dt>
             <dd className="mt-1">
               {broker.evidence_url ? (
                 <a className="link inline-flex items-center gap-1 break-all" href={broker.evidence_url} target="_blank" rel="noreferrer noopener">
@@ -178,33 +178,33 @@ function BrokerDetail({
             </dd>
           </div>
           <div>
-            <dt className="eyebrow text-[10px]">Country</dt>
+            <dt className="eyebrow">Country</dt>
             <dd className="mt-1">{broker.countries.join(', ')}</dd>
           </div>
           <div>
-            <dt className="eyebrow text-[10px]">Coverage</dt>
+            <dt className="eyebrow">Coverage</dt>
             <dd className="mt-1">{broker.jurisdictions.includes('all') ? 'All supported jurisdictions' : broker.jurisdictions.join(', ')}</dd>
           </div>
           <div>
-            <dt className="eyebrow text-[10px]">Source</dt>
+            <dt className="eyebrow">Source</dt>
             <dd className="mt-1">{broker.source}</dd>
           </div>
           <div>
-            <dt className="eyebrow text-[10px]">Checked</dt>
+            <dt className="eyebrow">Checked</dt>
             <dd className="mt-1">{broker.checked || 'Listed in the bundled source data'}</dd>
           </div>
         </dl>
 
         {broker.request_subject ? (
           <div>
-            <p className="eyebrow text-[10px]">Required subject wording</p>
+            <p className="eyebrow">Required subject wording</p>
             <p className="mt-1 rounded-lg border border-border bg-background/60 px-3 py-2 text-xs leading-relaxed">{broker.request_subject}</p>
           </div>
         ) : null}
 
         {broker.other_mechanisms.length > 0 ? (
           <div>
-            <p className="eyebrow text-[10px]">Other information</p>
+            <p className="eyebrow">Other information</p>
             <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed text-muted-foreground">
               {broker.other_mechanisms.map((item) => (
                 <li key={item}>{item}</li>
@@ -213,7 +213,7 @@ function BrokerDetail({
           </div>
         ) : null}
 
-        <p className="rounded-lg border border-border bg-background/50 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
+        <p className="rounded-lg border border-border bg-background/50 px-3 py-2.5 text-[12px] leading-5 text-muted-foreground">
           Capabilities are derived from the original engine’s verified data and legal coverage rules. Nothing here is invented from a guess: a broker without an
           email or form route shows that honestly.
         </p>
@@ -321,14 +321,14 @@ export default function BrokersPage() {
         }
       />
 
-      <Card className="mb-4 p-3.5 sm:p-4">
+      <Card className="mb-4 p-4 sm:p-4">
         <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={q}
               onChange={(event) => setQ(event.target.value)}
-              placeholder="Search by broker name or email…"
+              placeholder="Search brokers"
               className="pl-9"
               aria-label="Search brokers"
             />
@@ -377,8 +377,8 @@ export default function BrokersPage() {
               type="button"
               onClick={() => setMethod(method === item.key ? '' : item.key)}
               className={cn(
-                'rounded-sm border px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.05em] transition-colors',
-                method === item.key ? 'border-primary bg-primary text-primary-foreground' : 'border-control bg-background text-muted-foreground hover:text-foreground',
+                'rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-colors',
+                method === item.key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
               )}
               aria-pressed={method === item.key}
             >
@@ -396,7 +396,7 @@ export default function BrokersPage() {
                   </option>
                 ))}
               </Select>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-control bg-background px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground">
+              <label className="inline-flex cursor-pointer items-center gap-2 px-1 text-[12px] text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={eligibleOnly}
@@ -407,7 +407,7 @@ export default function BrokersPage() {
               </label>
             </>
           ) : null}
-          <span className="ml-auto text-[11px] text-muted-foreground">
+          <span className="ml-auto text-[12px] tabular-nums text-muted-foreground">
             {data ? `${data.total.toLocaleString()} broker(s)` : 'Loading…'}
           </span>
         </div>
@@ -449,17 +449,17 @@ export default function BrokersPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="truncate font-serif text-[22px] font-medium leading-none tracking-[-0.01em]">{broker.name}</p>
-                        <Badge variant="outline" className="text-[10px]">
+                        <p className="truncate text-[16px] font-medium leading-5">{broker.name}</p>
+                        <Badge variant="outline">
                           {broker.category_label}
                         </Badge>
                         {broker.business ? (
-                          <Badge variant="muted" className="text-[10px]">
+                          <Badge variant="muted">
                             Work contacts
                           </Badge>
                         ) : null}
                       </div>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-muted-foreground">
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] leading-4 text-muted-foreground">
                         {broker.email ? (
                           <span className="inline-flex items-center gap-1">
                             <Mail className="size-3" />
@@ -483,7 +483,7 @@ export default function BrokersPage() {
                     <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                       {profile ? broker.status ? <StatusBadge status={broker.status} /> : null : null}
                       {profile && broker.eligible ? (
-                        <span title="Eligible for a campaign with this profile" className="inline-flex items-center gap-1 text-[10.5px] font-medium text-primary">
+                        <span title="Eligible for a campaign with this profile" className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                           <BadgeCheck className="size-3.5" />
                           Eligible
                         </span>
@@ -495,7 +495,7 @@ export default function BrokersPage() {
                     <Capability active={broker.online_form}>Form</Capability>
                     <Capability active={broker.gdpr_request}>GDPR</Capability>
                     <Capability active={broker.ccpa_request}>CCPA</Capability>
-                    <span className="ml-auto inline-flex items-center gap-1 text-[10.5px] text-muted-foreground">
+                    <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                       {broker.countries.join(' · ') || '—'}
                     </span>
                   </div>
@@ -509,7 +509,7 @@ export default function BrokersPage() {
 
       <BrokerDetail broker={selected} profile={profile} onClose={() => setSelected(null)} />
 
-      <p className="mt-5 text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mt-5 text-[12px] leading-5 text-muted-foreground">
         Filtering uses the registry’s recorded jurisdiction and the engine’s verified legal coverage. A broker with no recorded coverage shows “All supported
         jurisdictions” rather than a country guess.
       </p>

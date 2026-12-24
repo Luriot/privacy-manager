@@ -45,13 +45,13 @@ function MessageDetail({ message, onReview, busy }: { message: Message; onReview
     <div className="space-y-4">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-serif text-2xl font-medium tracking-tight">{message.broker_name || 'Unknown sender'}</h2>
+          <h2 className="text-[16px] font-medium leading-5">{message.broker_name || 'Unknown sender'}</h2>
           <ClassificationBadge kind={message.classification} />
           {message.direction === 'outbound' ? <Badge variant="outline">Sent by you</Badge> : null}
           {message.needs_attention && !message.handled_at ? <Badge variant="warning">Needs attention</Badge> : null}
         </div>
-        <p className="mt-1.5 text-[15px] font-medium leading-relaxed">{message.subject || '(no subject)'}</p>
-        <dl className="mt-2 space-y-0.5 text-[11px] text-muted-foreground">
+        <p className="mt-1.5 text-[14px] font-medium leading-5">{message.subject || '(no subject)'}</p>
+        <dl className="mt-2 space-y-0.5 text-[12px] leading-4 text-muted-foreground">
           <div className="flex gap-2">
             <dt>From</dt>
             <dd className="break-all">{message.sender || '—'}</dd>
@@ -81,19 +81,19 @@ function MessageDetail({ message, onReview, busy }: { message: Message; onReview
 
       {message.engine_action ? (
         <div className={cn(
-          'rounded-xl border p-3.5 text-xs leading-relaxed',
+          'rounded-xl border p-4 text-[12px] leading-5',
           message.needs_attention && !message.handled_at
             ? 'border-warning/30 bg-warning/5 text-foreground'
             : 'border-border bg-background/60 text-muted-foreground',
         )}>
-          <p className="eyebrow mb-1 text-[10px]">What the engine understood</p>
+          <p className="eyebrow mb-1">What the engine understood</p>
           <p>{message.engine_action}</p>
         </div>
       ) : null}
 
       <div>
-        <p className="eyebrow mb-1.5 text-[10px]">Message</p>
-        <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-border bg-background/50 p-4 font-sans text-[12.5px] leading-relaxed text-foreground">
+        <p className="eyebrow mb-1.5">Message</p>
+        <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-background/60 p-4 font-sans text-[13px] leading-5 text-foreground">
           {message.body_text || '(empty message)'}
         </pre>
       </div>
@@ -115,10 +115,10 @@ function MessageDetail({ message, onReview, busy }: { message: Message; onReview
             {busy ? 'Saving…' : 'Mark reviewed'}
           </Button>
         ) : (
-          <span className="text-[11px] text-muted-foreground">Reviewed {formatDate(message.handled_at, true)}</span>
+          <span className="text-[12px] text-muted-foreground">Reviewed {formatDate(message.handled_at, true)}</span>
         )}
       </div>
-      <p className="text-[11px] leading-relaxed text-muted-foreground">
+      <p className="text-[12px] leading-5 text-muted-foreground">
         Message content is shown as plain text only. The engine never clicks a link or sends an ID document on your behalf.
       </p>
     </div>
@@ -237,7 +237,7 @@ export default function InboxPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search replies…" className="pl-9" aria-label="Search replies" />
+            <Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search replies" className="pl-9" aria-label="Search replies" />
           </div>
           <Select value={profileId} onChange={(event) => setProfileId(event.target.value)} aria-label="Profile">
             <option value="">All profiles</option>
@@ -262,7 +262,7 @@ export default function InboxPage() {
           </Select>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-control bg-background px-3 py-1 font-mono text-[10px] uppercase tracking-[0.05em] text-muted-foreground">
+          <label className="inline-flex cursor-pointer items-center gap-2 px-1 text-[12px] text-muted-foreground">
             <input
               type="checkbox"
               checked={attention}
@@ -271,7 +271,7 @@ export default function InboxPage() {
             />
             Needs attention only
           </label>
-          <span className="ml-auto text-[11px] text-muted-foreground">{data ? `${data.total.toLocaleString()} message(s)` : 'Loading…'}</span>
+          <span className="ml-auto text-[12px] tabular-nums text-muted-foreground">{data ? `${data.total.toLocaleString()} message(s)` : 'Loading…'}</span>
         </div>
       </Card>
 
@@ -309,14 +309,14 @@ export default function InboxPage() {
                       type="button"
                       onClick={() => selectMessage(message)}
                       className={cn(
-                        'surface w-full p-3.5 text-left transition-colors hover:border-primary/30',
+                        'surface w-full p-4 text-left transition-colors hover:border-primary/30',
                         selected?.id === message.id ? 'border-primary/40 bg-primary/5' : '',
                       )}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="truncate text-[13.5px] font-semibold">{message.broker_name || message.sender || 'Unknown sender'}</p>
+                            <p className="truncate text-[14px] font-medium">{message.broker_name || message.sender || 'Unknown sender'}</p>
                             <ClassificationBadge kind={message.classification} />
                             {message.direction === 'outbound' ? <Badge variant="outline">Sent</Badge> : null}
                             {message.needs_attention && !message.handled_at ? (
@@ -324,9 +324,9 @@ export default function InboxPage() {
                             ) : null}
                           </div>
                           <p className="mt-0.5 truncate text-xs font-medium text-foreground/80">{message.subject || '(no subject)'}</p>
-                          <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-muted-foreground">{message.engine_action || message.body_text}</p>
+                          <p className="mt-0.5 line-clamp-2 text-[12px] leading-4 text-muted-foreground">{message.engine_action || message.body_text}</p>
                         </div>
-                        <span className="shrink-0 text-[10.5px] text-muted-foreground">{formatDate(message.received_at)}</span>
+                        <span className="shrink-0 text-[12px] tabular-nums text-muted-foreground">{formatDate(message.received_at)}</span>
                       </div>
                     </button>
                   </li>
@@ -341,7 +341,7 @@ export default function InboxPage() {
           <div className="surface sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto p-5">
             {selected ? (
               <>
-                <button type="button" onClick={() => setSelected(null)} className="mb-3 inline-flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground">
+                <button type="button" onClick={() => setSelected(null)} className="mb-3 inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground">
                   <ArrowLeft className="size-3" />
                   Close
                 </button>

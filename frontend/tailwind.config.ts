@@ -54,6 +54,12 @@ const config: Config = {
           muted: 'hsl(var(--rail-muted))',
           accent: 'hsl(var(--rail-accent))',
         },
+        paper: {
+          DEFAULT: 'hsl(var(--paper))',
+          foreground: 'hsl(var(--paper-foreground))',
+          muted: 'hsl(var(--paper-muted))',
+          border: 'hsl(var(--paper-border))',
+        },
       },
       fontFamily: {
         sans: ['"Archivo Variable"', 'Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
@@ -61,10 +67,11 @@ const config: Config = {
         mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
-        sm: '2px',
-        lg: '4px',
-        xl: '6px',
-        '2xl': '8px',
+        sm: '4px',
+        md: '6px',
+        lg: '10px',
+        xl: '14px',
+        '2xl': '16px',
       },
       boxShadow: {
         soft: 'var(--shadow-soft)',

@@ -57,19 +57,19 @@ function ItemCard({
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
         <button type="button" onClick={() => setOpen((value) => !value)} className="min-w-0 flex-1 text-left" aria-expanded={open}>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-serif text-[23px] font-medium leading-none tracking-[-0.01em]">{item.broker_name}</p>
+            <p className="text-[16px] font-medium leading-5">{item.broker_name}</p>
             <StatusBadge status={item.state} />
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline">
               {item.channel === 'form' ? 'Form sheet' : 'Email'}
             </Badge>
             {item.verified ? (
-              <Badge variant="success" className="text-[10px]">
+              <Badge variant="success">
                 <CheckCircle2 className="size-3" />
                 Verified
               </Badge>
             ) : null}
           </div>
-          <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] leading-4 text-muted-foreground">
             <span className="mono-ref">{item.request_ref || 'No reference'}</span>
             {item.broker_email ? <span>{item.broker_email}</span> : null}
             {item.sent_at ? <span>sent {formatDate(item.sent_at, true)}</span> : null}
@@ -125,21 +125,21 @@ function ItemCard({
             </div>
           ) : null}
           <div className="mb-3">
-            <p className="eyebrow text-[10px]">Subject</p>
-            <p className="mt-1 text-[13px] font-medium leading-relaxed">{item.subject || '—'}</p>
+            <p className="eyebrow">Subject</p>
+            <p className="mt-1 text-[13px] font-medium leading-5">{item.subject || '—'}</p>
           </div>
           <div>
-            <p className="eyebrow text-[10px]">Request text</p>
-            <pre className="mt-1.5 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-card p-3.5 font-sans text-[12.5px] leading-relaxed text-foreground">
+            <p className="eyebrow">Request text</p>
+            <pre className="mt-1.5 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-background/60 p-4 font-sans text-[13px] leading-5 text-foreground">
               {item.body}
             </pre>
           </div>
           {item.log.length > 0 ? (
             <div className="mt-4">
-              <p className="eyebrow text-[10px]">History</p>
-              <ul className="mt-1.5 space-y-1 text-[11.5px] leading-relaxed text-muted-foreground">
+              <p className="eyebrow">History</p>
+              <ul className="mt-1.5 space-y-1 text-[12px] leading-5 text-muted-foreground">
                 {item.log.map((line, index) => (
-                  <li key={index} className="font-mono text-[11px]">
+                  <li key={index} className="font-mono text-[12px] tabular-nums">
                     {line}
                   </li>
                 ))}
@@ -417,8 +417,8 @@ export default function CampaignDetailPage() {
           { label: 'Independently verified', value: verifiedCount },
         ].map((stat) => (
           <div key={stat.label} className="surface p-4">
-            <p className="text-[11px] text-muted-foreground">{stat.label}</p>
-            <p className="mt-1.5 font-serif text-[28px] font-medium leading-none">{stat.value}</p>
+            <p className="text-[12px] leading-4 text-muted-foreground">{stat.label}</p>
+            <p className="mt-1.5 text-[28px] font-medium leading-none tabular-nums">{stat.value}</p>
           </div>
         ))}
       </div>
@@ -461,7 +461,7 @@ export default function CampaignDetailPage() {
       )}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <p className="text-[12px] leading-5 text-muted-foreground">
           Drafts can be edited or removed before sending. Sent requests remain in your history.
         </p>
         {!sentCount && campaign.items.length === 0 ? (
@@ -576,7 +576,7 @@ export default function CampaignDetailPage() {
       >
         <div className="space-y-4">
           {editError ? (
-            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
               {editError}
             </div>
           ) : null}
@@ -584,7 +584,7 @@ export default function CampaignDetailPage() {
             <Input id="edit-subject" value={editSubject} onChange={(event) => setEditSubject(event.target.value)} maxLength={500} />
           </Field>
           <Field label="Request text" htmlFor="edit-body" hint="Keep the reference and the details the broker needs to find you. Do not add an ID document.">
-            <Textarea id="edit-body" rows={16} value={editBody} onChange={(event) => setEditBody(event.target.value)} className="font-sans text-[13px] leading-relaxed" />
+            <Textarea id="edit-body" rows={16} value={editBody} onChange={(event) => setEditBody(event.target.value)} className="font-sans text-[13px] leading-5" />
           </Field>
         </div>
       </Dialog>

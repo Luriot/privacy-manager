@@ -9,6 +9,54 @@ import { useAuth } from '@/components/auth-provider';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/input';
 
+function Mark({ tone = 'rail' }: { tone?: 'rail' | 'paper' }) {
+  const box = tone === 'rail' ? 'bg-rail-accent text-rail' : 'bg-accent text-accent-foreground';
+  return (
+    <span className={`flex size-8 shrink-0 flex-col justify-center gap-1 rounded-md p-1.5 ${box}`} aria-hidden="true">
+      <span className="block h-[2px] w-full bg-current" />
+      <span className="block h-[2px] w-3/4 bg-current" />
+      <span className="block h-[2px] w-full bg-current" />
+    </span>
+  );
+}
+
+function RequestSheet() {
+  return (
+    <figure className="max-w-[520px]">
+      <figcaption className="sr-only">Example removal request prepared by the engine</figcaption>
+      <article className="rounded-lg border border-paper-border bg-paper p-5 text-paper-foreground shadow-hard sm:p-6">
+        <header className="flex items-start justify-between gap-4 border-b border-paper-border pb-4">
+          <div>
+            <p className="font-mono text-[11px] leading-4 text-paper-muted">req-fc010103</p>
+            <p className="mt-1 text-[16px] font-semibold leading-5">Removal request</p>
+          </div>
+          <span className="rounded-md border border-paper-border px-2 py-0.5 text-[11px] leading-4 text-paper-muted">Form sheet</span>
+        </header>
+        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[12px] leading-4">
+          <dt className="text-paper-muted">To</dt>
+          <dd className="font-medium">Accurate Append Inc.</dd>
+          <dt className="text-paper-muted">Law</dt>
+          <dd>California Consumer Privacy Act</dd>
+        </dl>
+        <div className="mt-4 border-t border-paper-border pt-4">
+          <p className="text-[11px] leading-4 text-paper-muted">Extract</p>
+          <p className="mt-1.5 text-[13px] leading-5">
+            Under the California Consumer Privacy Act, I request that you delete all personal information you hold about me and direct your service providers
+            and contractors to do the same.
+          </p>
+        </div>
+        <footer className="mt-4 flex items-center justify-between gap-4 border-t border-paper-border pt-3">
+          <span className="flex items-center gap-2 text-[11px] leading-4 text-paper-muted">
+            <span className="inline-block h-2 w-5 shrink-0 bg-paper-foreground" aria-hidden="true" />
+            Draft prepared locally
+          </span>
+          <span className="font-mono text-[11px] leading-4 text-paper-muted">1 of 1</span>
+        </footer>
+      </article>
+    </figure>
+  );
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const { refresh } = useAuth();
@@ -63,97 +111,61 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
-      <section className="relative hidden overflow-hidden bg-rail px-10 py-12 text-rail-foreground lg:flex lg:flex-col lg:justify-between xl:px-16">
-        <div className="paper-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] xl:block" aria-hidden="true">
-          <span className="absolute right-[-6%] top-[19%] block h-[10px] w-[68%] bg-rail-foreground/80" />
-          <span className="absolute right-[-2%] top-[26%] block h-[10px] w-[42%] bg-rail-foreground/35" />
-          <span className="absolute right-[-10%] bottom-[25%] block h-[15px] w-[64%] bg-rail-accent" />
-          <span className="absolute right-[5%] bottom-[16%] block h-[4px] w-[38%] bg-rail-foreground/30" />
+    <main className="grid min-h-screen lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+      <section className="relative hidden overflow-hidden bg-rail px-10 py-10 text-rail-foreground lg:flex lg:flex-col xl:px-16">
+        <div className="flex items-center gap-2.5">
+          <Mark tone="rail" />
+          <span className="text-[16px] font-semibold leading-5">Privacy Manager</span>
         </div>
-        <div className="relative flex items-center gap-3">
-          <span className="flex size-10 shrink-0 flex-col justify-center gap-[4px] bg-rail-accent p-2" aria-hidden="true">
-            <span className="block h-[3px] w-full bg-rail" />
-            <span className="block h-[3px] w-3/4 bg-rail" />
-            <span className="block h-[3px] w-full bg-rail" />
-          </span>
-          <div className="leading-none">
-            <p className="font-serif text-[24px] italic leading-[0.95] tracking-[-0.01em]">Privacy</p>
-            <p className="font-serif text-[24px] leading-[0.95] tracking-[-0.01em]">Manager</p>
-            <p className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.24em] text-rail-muted">Case file / private</p>
+
+        <div className="flex flex-1 flex-col justify-center gap-8 py-8">
+          <div className="max-w-[520px]">
+            <p className="mb-4 font-mono text-[12px] leading-4 text-rail-muted">Self-hosted data broker removal</p>
+            <h1 className="font-serif text-[44px] font-medium leading-[1.03] tracking-[-0.015em] xl:text-[60px]">
+              Your name is <span className="text-rail-accent">not</span> a public record
+            </h1>
+            <p className="mt-5 max-w-[480px] text-[14px] leading-6 text-rail-foreground/75">
+              Write real legal removal requests, send them from your own mailbox, read what brokers answer, and chase the ones that go quiet. Everything stays on your server.
+            </p>
+            <ul className="mt-5 max-w-[500px] list-disc space-y-1.5 pl-4 text-[13px] leading-5 text-rail-foreground/75 marker:text-rail-muted">
+              <li>Built on the open-source f*ck_data_brokers engine — the same letters, laws and reply rules.</li>
+              <li>Your profiles, email tokens and conversations never leave this machine.</li>
+              <li>A sent email is never shown as a deletion. Only the broker’s answer — and your own check — count.</li>
+            </ul>
           </div>
+          <RequestSheet />
         </div>
 
-        <div className="relative max-w-xl">
-          <p className="mb-5 flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-rail-muted">
-            <span className="inline-block h-1.5 w-7 bg-rail-accent" aria-hidden="true" />
-            Self-hosted data broker removal
-          </p>
-          <h1 className="font-serif text-[58px] font-medium leading-[0.9] tracking-[-0.03em] xl:text-[76px]">
-            Your name is <em className="italic text-rail-accent">not</em> a public record.
-          </h1>
-          <p className="mt-7 max-w-lg text-[15px] leading-relaxed text-rail-foreground/75">
-            Write real legal removal requests, send them from your own mailbox, read what brokers answer, and chase the ones that go
-            quiet. Everything stays on your server.
-          </p>
-          <ul className="mt-9 space-y-4 text-sm text-rail-foreground/80">
-            {[
-              'Built on the open-source f*ck_data_brokers engine — the same letters, laws and reply rules.',
-              'Your profiles, email tokens and conversations never leave this machine.',
-              'A sent email is never shown as a deletion. Only the broker’s answer — and your own check — count.',
-            ].map((line) => (
-              <li key={line} className="flex items-start gap-3">
-                <span className="mt-2 block h-1.5 w-4 shrink-0 bg-rail-accent" aria-hidden="true" />
-                <span className="leading-relaxed">{line}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <p className="relative font-mono text-[9px] uppercase tracking-[0.16em] text-rail-muted">
+        <p className="border-t border-rail-foreground/10 pt-4 text-[12px] leading-5 text-rail-muted">
           Open source · No telemetry · No mandatory external services
         </p>
       </section>
 
-      <section className="ledger-field flex flex-col border-l-2 border-accent px-5 py-8 sm:px-10 lg:justify-center lg:border-l-0 lg:px-16">
+      <section className="flex flex-col bg-background px-5 py-8 sm:px-10 lg:justify-center lg:px-16">
         <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center lg:flex-none">
-          <div className="mb-10 flex items-center gap-3 lg:hidden">
-            <span className="flex size-10 shrink-0 flex-col justify-center gap-[4px] bg-accent p-2" aria-hidden="true">
-              <span className="block h-[3px] w-full bg-accent-foreground" />
-              <span className="block h-[3px] w-3/4 bg-accent-foreground" />
-              <span className="block h-[3px] w-full bg-accent-foreground" />
-            </span>
-            <div className="leading-none">
-              <p className="font-serif text-[23px] italic leading-[0.95]">Privacy</p>
-              <p className="font-serif text-[23px] leading-[0.95]">Manager</p>
-              <p className="mt-1.5 font-mono text-[8px] uppercase tracking-[0.24em] text-muted-foreground">Case file / private</p>
-            </div>
+          <div className="mb-10 flex items-center gap-2.5 lg:hidden">
+            <Mark tone="paper" />
+            <span className="text-[16px] font-semibold leading-5">Privacy Manager</span>
           </div>
 
           {!status ? (
             <div className="space-y-4" aria-busy="true">
-              <div className="h-9 w-48 animate-pulse rounded-sm bg-muted" />
-              <div className="h-4 w-72 animate-pulse rounded bg-muted" />
-              <div className="mt-8 h-10 w-full animate-pulse rounded-sm bg-muted" />
-              <div className="h-10 w-full animate-pulse rounded-sm bg-muted" />
+              <div className="h-8 w-48 animate-pulse rounded-lg bg-muted" />
+              <div className="h-4 w-72 animate-pulse rounded-lg bg-muted" />
+              <div className="mt-8 h-9 w-full animate-pulse rounded-lg bg-muted" />
+              <div className="h-9 w-full animate-pulse rounded-lg bg-muted" />
             </div>
           ) : (
             <>
-              <p className="eyebrow mb-4 flex items-center gap-2.5">
-                <span className="inline-block h-1.5 w-6 bg-accent" aria-hidden="true" />
-                {needsSetup ? 'First-run setup' : 'Sign in'}
-              </p>
-              <h2 className="font-serif text-[42px] font-medium leading-[0.95] tracking-[-0.02em] sm:text-[48px]">
-                {needsSetup ? 'Set up your private workspace.' : 'Welcome back.'}
+              <p className="eyebrow mb-1.5">{needsSetup ? 'First run' : 'Private workspace'}</p>
+              <h2 className="font-serif text-[32px] font-medium leading-[1.1] sm:text-[36px]">
+                {needsSetup ? 'Set up your workspace' : 'Sign in'}
               </h2>
-              <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-                {needsSetup
-                  ? 'Create the local administrator account. It exists only in this application’s database.'
-                  : 'Sign in to continue managing your removal requests.'}
+              <p className="mt-2 text-[14px] leading-5 text-muted-foreground">
+                {needsSetup ? 'Create the local administrator account for this server' : 'Continue to your removal workspace'}
               </p>
 
-              <form onSubmit={submit} className="mt-8 space-y-4 border-t-2 border-foreground/80 pt-6">
+              <form onSubmit={submit} className="mt-8 space-y-4">
                 {needsSetup ? (
                   <Field label="Your name" htmlFor="display-name">
                     <Input
@@ -219,7 +231,7 @@ export default function LoginPage() {
                 ) : null}
 
                 {error ? (
-                  <div role="alert" className="rounded-sm border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+                  <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] leading-5 text-destructive">
                     {error}
                   </div>
                 ) : null}
@@ -231,11 +243,11 @@ export default function LoginPage() {
               </form>
 
               {needsSetup ? (
-                <div className="mt-6 flex items-start gap-2.5 rounded-sm border border-border bg-card/70 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-                  <LockKeyhole className="mt-0.5 size-4 shrink-0 text-accent" />
+                <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-border bg-card px-4 py-3 text-[13px] leading-5 text-muted-foreground">
+                  <LockKeyhole className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                   <p>
                     Only one administrator can be created from this screen. Additional accounts require{' '}
-                    <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">ALLOW_REGISTRATION=true</code> on the server.
+                    <code className="rounded-md bg-muted px-1 py-0.5 font-mono text-[11px]">ALLOW_REGISTRATION=true</code> on the server.
                   </p>
                 </div>
               ) : null}

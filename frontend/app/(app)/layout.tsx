@@ -17,12 +17,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-muted-foreground">
-          <span className="flex size-10 shrink-0 flex-col justify-center gap-[4px] bg-accent p-2" aria-hidden="true">
-            <span className="block h-[3px] w-full bg-accent-foreground" />
-            <span className="block h-[3px] w-3/4 bg-accent-foreground" />
-            <span className="block h-[3px] w-full bg-accent-foreground" />
+          <span className="flex size-8 shrink-0 flex-col justify-center gap-1 rounded-md bg-accent p-1.5 text-accent-foreground" aria-hidden="true">
+            <span className="block h-[2px] w-full bg-current" />
+            <span className="block h-[2px] w-3/4 bg-current" />
+            <span className="block h-[2px] w-full bg-current" />
           </span>
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em]">Opening your private workspace…</p>
+          <p className="text-xs leading-5">Opening your workspace…</p>
         </div>
       </div>
     );

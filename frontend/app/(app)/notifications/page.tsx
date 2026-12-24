@@ -86,21 +86,21 @@ export default function NotificationsPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       {!item.read_at ? <span className="size-2 bg-accent" aria-label="Unread" /> : null}
-                      <p className="text-sm font-semibold">{item.title}</p>
-                      <Badge variant="outline" className="text-[10px]">
+                      <p className="text-[14px] font-medium">{item.title}</p>
+                      <Badge variant="outline">
                         {item.kind}
                       </Badge>
-                      <span className="text-[11px] text-muted-foreground">{formatRelative(item.created_at)}</span>
+                      <span className="text-[12px] text-muted-foreground">{formatRelative(item.created_at)}</span>
                     </div>
-                    {item.body ? <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{item.body}</p> : null}
+                    {item.body ? <p className="mt-1.5 text-[12px] leading-5 text-muted-foreground">{item.body}</p> : null}
                     <div className="mt-2 flex flex-wrap gap-2">
                       {item.link ? (
-                        <Link href={item.link} className="link text-xs" onClick={() => { if (!item.read_at) void markRead(item.id); }}>
+                        <Link href={item.link} className="link text-[12px]" onClick={() => { if (!item.read_at) void markRead(item.id); }}>
                           Open
                         </Link>
                       ) : null}
                       {!item.read_at ? (
-                        <button type="button" onClick={() => void markRead(item.id)} disabled={busy} className="text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50">
+                        <button type="button" onClick={() => void markRead(item.id)} disabled={busy} className="text-[12px] text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50">
                           Mark read
                         </button>
                       ) : null}

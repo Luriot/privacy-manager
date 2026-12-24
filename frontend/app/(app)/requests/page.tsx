@@ -81,21 +81,21 @@ function RequestCard({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-serif text-[23px] font-medium leading-none tracking-[-0.01em]">{row.broker_name}</p>
+              <p className="text-[16px] font-medium leading-5">{row.broker_name}</p>
               <StatusBadge status={row.status} />
               {row.verified ? (
-                <Badge variant="success" className="text-[10px]">
+                <Badge variant="success">
                   <ShieldCheck className="size-3" />
                   You verified
                 </Badge>
               ) : null}
               {row.channel === 'form' ? (
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline">
                   Form
                 </Badge>
               ) : null}
             </div>
-            <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+            <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] leading-4 text-muted-foreground">
               <span className="mono-ref">{row.ref}</span>
               {row.profile_name ? <span>{row.profile_name}</span> : null}
               {row.sent_at ? <span>sent {formatDate(row.sent_at)}</span> : null}
@@ -103,7 +103,7 @@ function RequestCard({
               {row.their_ref ? <span>their ref: {row.their_ref}</span> : null}
               {row.pending_followups.length > 0 ? <span className="text-warning">{row.pending_followups.join(', ')} queued</span> : null}
             </p>
-            <p className="mt-1.5 text-xs text-muted-foreground">{row.display_state}</p>
+            <p className="mt-1 text-[12px] leading-4 text-muted-foreground">{row.display_state}</p>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             {verifiable ? (
@@ -173,8 +173,8 @@ function RequestCard({
             </Button>
           </div>
           {row.form_check?.meaning ? (
-            <div className="mb-3 rounded-lg border border-border bg-card p-3 text-xs leading-relaxed">
-              <p className="eyebrow text-[10px]">Last form check</p>
+            <div className="mb-3 rounded-lg border border-border bg-background/60 p-3 text-[12px] leading-5">
+              <p className="eyebrow">Last form check</p>
               <p className="mt-1 text-muted-foreground">{row.form_check.meaning}</p>
               {(row.form_check.needs || []).length > 0 ? (
                 <p className="mt-1 text-muted-foreground">
@@ -184,19 +184,19 @@ function RequestCard({
             </div>
           ) : null}
           {row.channel === 'form' && row.status === 'form_ready' ? (
-            <p className="mb-3 rounded-lg border border-warning/30 bg-warning/5 p-3 text-xs leading-relaxed text-muted-foreground">
+            <p className="mb-3 rounded-lg border border-warning/25 bg-warning/5 p-3 text-[12px] leading-5 text-muted-foreground">
               This request is a form sheet. Open the broker’s own page, paste the text, submit it yourself, then mark it submitted from the campaign page.
             </p>
           ) : null}
-          <p className="eyebrow text-[10px]">Subject</p>
-          <p className="mt-1 text-[13px] font-medium leading-relaxed">{row.subject || '—'}</p>
-          <p className="eyebrow mt-4 text-[10px]">Request text</p>
-          <pre className="mt-1.5 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-card p-3.5 font-sans text-[12.5px] leading-relaxed">
+          <p className="eyebrow">Subject</p>
+          <p className="mt-1 text-[13px] font-medium leading-5">{row.subject || '—'}</p>
+          <p className="eyebrow mt-4">Request text</p>
+          <pre className="mt-1.5 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-background/60 p-4 font-sans text-[13px] leading-5">
             {row.body}
           </pre>
           {row.answers.length > 0 ? (
             <div className="mt-4">
-              <p className="eyebrow text-[10px]">Broker reply kinds</p>
+              <p className="eyebrow">Broker reply kinds</p>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {row.answers.map((answer) => (
                   <ClassificationBadge key={answer} kind={answer} />
@@ -206,8 +206,8 @@ function RequestCard({
           ) : null}
           {row.log.length > 0 ? (
             <div className="mt-4">
-              <p className="eyebrow text-[10px]">History</p>
-              <ul className="mt-1.5 space-y-1 font-mono text-[11px] leading-relaxed text-muted-foreground">
+              <p className="eyebrow">History</p>
+              <ul className="mt-1.5 space-y-1 font-mono text-[12px] leading-5 text-muted-foreground">
                 {row.log.map((line, index) => (
                   <li key={index}>{line}</li>
                 ))}
@@ -540,7 +540,7 @@ export default function RequestsPage() {
                 <Input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search broker, reference or subject…"
+                  placeholder="Search requests"
                   className="pl-9"
                   aria-label="Search requests"
                 />
@@ -559,12 +559,12 @@ export default function RequestsPage() {
                     type="button"
                     onClick={() => setFilter(item.key)}
                     className={cn(
-                      'rounded-sm border px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.05em] transition-colors',
-                      filter === item.key ? 'border-primary bg-primary text-primary-foreground' : 'border-control bg-background text-muted-foreground hover:text-foreground',
+                      'rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-colors',
+                      filter === item.key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
                     )}
                     aria-pressed={filter === item.key}
                   >
-                    {item.label} <span className="opacity-70">{count}</span>
+                    {item.label} <span className="tabular-nums opacity-70">{count}</span>
                   </button>
                 );
               })}
@@ -574,7 +574,7 @@ export default function RequestsPage() {
           {error ? <ErrorState message={error} onRetry={() => void load()} /> : null}
 
           {data?.to_read && data.to_read.length > 0 ? (
-            <div className="mb-4 rounded-xl border border-warning/30 bg-warning/5 p-4 text-xs leading-relaxed">
+            <div className="mb-4 rounded-xl border border-warning/25 bg-warning/5 p-4 text-[12px] leading-5">
               <p className="flex items-center gap-2 text-sm font-medium">
                 <ShieldQuestion className="size-4 text-warning" />
                 Replies set aside for you to read
@@ -592,7 +592,7 @@ export default function RequestsPage() {
               <CardContent className="p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="flex items-center gap-2 text-sm font-semibold">
+                    <h2 className="flex items-center gap-2 text-[16px] font-medium">
                       <MailPlus className="size-4 text-warning" />
                       Follow-ups waiting to send ({queued.length})
                     </h2>
@@ -739,7 +739,7 @@ export default function RequestsPage() {
       >
         <div className="space-y-4">
           {replyError ? (
-            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
               {replyError}
             </div>
           ) : null}
@@ -788,7 +788,7 @@ export default function RequestsPage() {
       >
         <div className="space-y-4">
           {verifyError ? (
-            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
               {verifyError}
             </div>
           ) : null}
@@ -825,7 +825,7 @@ export default function RequestsPage() {
       >
         <div className="space-y-4">
           {checkError ? (
-            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-sm text-destructive">
+            <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2.5 text-sm text-destructive">
               {checkError}
             </div>
           ) : null}

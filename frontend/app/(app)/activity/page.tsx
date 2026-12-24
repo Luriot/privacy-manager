@@ -116,7 +116,7 @@ export default function ActivityPage() {
         <div className="grid gap-3 lg:grid-cols-[1.5fr_1fr_1fr_auto_auto]">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search the history…" className="pl-9" aria-label="Search activity" />
+            <Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search activity" className="pl-9" aria-label="Search activity" />
           </div>
           <Select value={action} onChange={(event) => setAction(event.target.value)} aria-label="Action">
             {ACTIONS.map(([value, label]) => (
@@ -160,7 +160,7 @@ export default function ActivityPage() {
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="border-b border-border bg-muted/40 text-[11px] uppercase tracking-wider text-muted-foreground">
+              <thead className="border-b border-border bg-muted/40 text-[12px] leading-4 text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">When</th>
                   <th className="px-4 py-2.5 font-medium">Action</th>
@@ -170,13 +170,13 @@ export default function ActivityPage() {
               <tbody className="divide-y divide-border">
                 {data.items.map((row) => (
                   <tr key={row.id} className="align-top">
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">{formatDate(row.created_at, true)}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-[12px] tabular-nums text-muted-foreground">{formatDate(row.created_at, true)}</td>
                     <td className="px-4 py-3">
-                      <span className="rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">{row.action}</span>
+                      <span className="rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">{row.action}</span>
                     </td>
-                    <td className="px-4 py-3 text-[13px] leading-relaxed">
+                    <td className="px-4 py-3 text-[13px] leading-5">
                       {row.summary}
-                      {row.entity_id ? <span className="ml-2 font-mono text-[10.5px] text-muted-foreground">{row.entity_id}</span> : null}
+                      {row.entity_id ? <span className="ml-2 font-mono text-[11px] tabular-nums text-muted-foreground">{row.entity_id}</span> : null}
                     </td>
                   </tr>
                 ))}
